@@ -1,0 +1,952 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>미래에셋증권 일산WM | 퇴직연금(DC/IRP) 포트폴리오 제안서 생성기</title>
+  <style>
+    :root {
+      --ma-orange: #F37321;
+      --ma-orange-dark: #D65A0E;
+      --ma-orange-soft: #FFF4EC;
+      --ma-navy: #14284B;
+      --ma-slate: #475569;
+      --ma-border: #E2E8F0;
+      --ma-bg: #F8FAFC;
+      --danger-bg: #FEF2F2;
+      --danger-border: #FCA5A5;
+      --danger-text: #991B1B;
+      --warn-bg: #FFFBEB;
+      --warn-border: #FCD34D;
+      --warn-text: #92400E;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Pretendard", "Malgun Gothic", -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--ma-bg);
+      color: #0F172A;
+      line-height: 1.5;
+    }
+
+    .topbar {
+      background: linear-gradient(90deg, var(--ma-navy) 0%, var(--ma-orange) 100%);
+      color: #fff;
+      padding: 15px 28px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+    }
+    .topbar-brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .badge-wm {
+      background: rgba(255,255,255,0.18);
+      border: 1px solid rgba(255,255,255,0.35);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .topbar h1 { margin: 0; font-size: 18px; font-weight: 700; }
+    .topbar-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+
+    button {
+      cursor: pointer;
+      border: none;
+      border-radius: 8px;
+      padding: 9px 14px;
+      font-size: 13px;
+      font-weight: 600;
+      transition: all 0.15s ease;
+    }
+    .btn-primary { background: var(--ma-orange); color: #fff; }
+    .btn-primary:hover { background: var(--ma-orange-dark); }
+    .btn-secondary { background: #fff; color: var(--ma-navy); border: 1px solid var(--ma-border); }
+    .btn-secondary:hover { background: #F1F5F9; }
+    .btn-ghost { background: rgba(255,255,255,0.15); color: #fff; border: 1px solid rgba(255,255,255,0.35); }
+    .btn-ghost:hover { background: rgba(255,255,255,0.25); }
+
+    .container {
+      max-width: 1480px;
+      margin: 20px auto;
+      padding: 0 20px 40px;
+      display: grid;
+      grid-template-columns: 410px 1fr;
+      gap: 22px;
+      align-items: start;
+    }
+
+    .card {
+      background: #fff;
+      border: 1px solid var(--ma-border);
+      border-radius: 12px;
+      padding: 20px;
+      box-shadow: 0 1px 3px rgba(15,23,42,0.04);
+    }
+    .card-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--ma-navy);
+      margin: 0 0 14px;
+      padding-bottom: 10px;
+      border-bottom: 2px solid var(--ma-orange);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .form-group { margin-bottom: 12px; }
+    label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      color: #334155;
+      margin-bottom: 5px;
+    }
+    input, select, textarea {
+      width: 100%;
+      padding: 9px 11px;
+      border: 1px solid #CBD5E1;
+      border-radius: 8px;
+      font-size: 13px;
+      font-family: inherit;
+      background: #fff;
+    }
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--ma-orange);
+      box-shadow: 0 0 0 3px rgba(243, 115, 33, 0.15);
+    }
+
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+    /* 투자자성향 반영 여부 강조 박스 */
+    .profile-toggle-box {
+      background: #FFFBF7;
+      border: 1.5px solid #FED7AA;
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-bottom: 12px;
+    }
+    .profile-toggle-box > label {
+      color: var(--ma-orange-dark);
+      font-size: 12.5px;
+      margin-bottom: 7px;
+    }
+    .radio-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .radio-pill {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      border: 1px solid #CBD5E1;
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      background: #fff;
+      color: #1E293B;
+    }
+    .radio-pill:has(input:checked) {
+      border-color: var(--ma-orange);
+      background: var(--ma-orange-soft);
+      color: var(--ma-orange-dark);
+    }
+    .radio-pill input { width: auto; margin: 0; accent-color: var(--ma-orange); }
+
+    .calc-box {
+      background: var(--ma-orange-soft);
+      border: 1px solid #FED7AA;
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 12px;
+      color: #7C2D12;
+      margin-top: 8px;
+    }
+
+    .pool-badge-bar {
+      background: #F1F5F9;
+      border-radius: 8px;
+      padding: 9px 11px;
+      font-size: 11.5px;
+      color: #334155;
+      margin-top: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .alert-box {
+      border-radius: 10px;
+      padding: 13px 16px;
+      margin-bottom: 16px;
+      font-size: 13px;
+      line-height: 1.55;
+    }
+    .alert-danger { background: var(--danger-bg); border: 1px solid var(--danger-border); color: var(--danger-text); }
+    .alert-warn { background: var(--warn-bg); border: 1px solid var(--warn-border); color: var(--warn-text); }
+
+    .proposal-sheet {
+      background: #fff;
+      border: 1px solid var(--ma-border);
+      border-radius: 12px;
+      padding: 28px 32px;
+      box-shadow: 0 2px 10px rgba(15,23,42,0.05);
+    }
+    .prop-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      border-bottom: 3px solid var(--ma-orange);
+      padding-bottom: 14px;
+      margin-bottom: 18px;
+    }
+    .prop-header-left .org {
+      color: var(--ma-orange);
+      font-weight: 800;
+      font-size: 13px;
+      letter-spacing: 0.5px;
+    }
+    .prop-header-left h2 { margin: 3px 0 0; font-size: 22px; color: var(--ma-navy); }
+    .prop-header-right { text-align: right; font-size: 12px; color: var(--ma-slate); }
+
+    .summary-strip {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    .kpi-card {
+      background: #F8FAFC;
+      border: 1px solid var(--ma-border);
+      border-top: 3px solid var(--ma-orange);
+      border-radius: 8px;
+      padding: 11px 13px;
+    }
+    .kpi-label { font-size: 11px; color: var(--ma-slate); font-weight: 600; }
+    .kpi-val { font-size: 16.5px; font-weight: 800; color: var(--ma-navy); margin-top: 3px; }
+    .kpi-sub { font-size: 11px; color: #64748B; margin-top: 2px; }
+
+    .client-meta {
+      background: #FFFBF7;
+      border: 1px solid #FFEDD5;
+      border-radius: 8px;
+      padding: 12px 16px;
+      font-size: 12.5px;
+      margin-bottom: 18px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px 16px;
+    }
+
+    table.port-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 8px;
+      font-size: 12.5px;
+    }
+    table.port-table th {
+      background: var(--ma-navy);
+      color: #fff;
+      padding: 10px 10px;
+      text-align: left;
+      font-weight: 600;
+    }
+    table.port-table th.num, table.port-table td.num { text-align: right; }
+    table.port-table th.center, table.port-table td.center { text-align: center; }
+    table.port-table td {
+      padding: 10px 10px;
+      border-bottom: 1px solid var(--ma-border);
+      vertical-align: top;
+    }
+    table.port-table tr:nth-child(even) td { background: #FAFBFD; }
+    table.port-table tr.total-row td {
+      background: var(--ma-orange-soft);
+      font-weight: 700;
+      color: var(--ma-navy);
+      border-top: 2px solid var(--ma-orange);
+      border-bottom: 2px solid var(--ma-orange);
+    }
+
+    .tag-risk {
+      display: inline-block;
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      background: #EEF2FF;
+      color: #3730A3;
+      white-space: nowrap;
+    }
+    .tag-safe { background: #ECFDF5; color: #065F46; }
+
+    /* 표준 제안서 유의사항 섹션 (2페이지 이상 분량 전체 수록) */
+    .notices {
+      margin-top: 22px;
+      padding: 18px 20px;
+      background: #F8FAFC;
+      border: 1px solid var(--ma-border);
+      border-top: 3px solid var(--ma-orange);
+      border-radius: 8px;
+      font-size: 12px;
+      color: #1E293B;
+      line-height: 1.62;
+    }
+    .notices h4 {
+      margin: 0 0 10px;
+      font-size: 13px;
+      color: var(--ma-navy);
+      border-bottom: 1px solid #E2E8F0;
+      padding-bottom: 6px;
+    }
+    .notice-sec-title {
+      font-weight: 800;
+      color: var(--ma-navy);
+      margin: 9px 0 4px;
+      font-size: 11.5px;
+    }
+    .notices ul { margin: 0 0 6px; padding-left: 16px; }
+    .notices li { margin-bottom: 3px; }
+
+    .prop-footer {
+      margin-top: 18px;
+      padding-top: 12px;
+      border-top: 1px solid var(--ma-border);
+      display: flex;
+      justify-content: space-between;
+      font-size: 11.5px;
+      color: var(--ma-slate);
+      font-weight: 600;
+    }
+
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15,23,42,0.55);
+      z-index: 100;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-panel {
+      background: #fff;
+      border-radius: 12px;
+      max-width: 820px;
+      width: 100%;
+      max-height: 85vh;
+      overflow: auto;
+      padding: 22px;
+    }
+
+    @media print {
+      body { background: #fff; }
+      .topbar, .input-col, .no-print { display: none !important; }
+      .container { display: block; max-width: 100%; margin: 0; padding: 0; }
+      .proposal-sheet { border: none; box-shadow: none; padding: 6px 8px; }
+      .page-break-before {
+        page-break-before: always;
+        break-before: page;
+        margin-top: 0 !important;
+      }
+      .notices {
+        font-size: 11.5px;
+        line-height: 1.58;
+        padding: 14px 16px;
+      }
+      .notices li { break-inside: avoid; margin-bottom: 6px; }
+      @page { size: A4 portrait; margin: 12mm; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-brand">
+      <span class="badge-wm">미래에셋증권 일산WM</span>
+      <h1>퇴직연금(DC/IRP) 맞춤형 포트폴리오 제안서 생성기</h1>
+    </div>
+    <div class="topbar-actions">
+      <button class="btn-ghost" onclick="openPoolBrowser()">상품 Pool 조회 (<span id="topPoolCount">185</span>종)</button>
+      <button class="btn-secondary" onclick="sendByEmail()">메일 발송 준비</button>
+      <button class="btn-primary" onclick="window.print()">PDF 저장 / 인쇄</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- 좌측: 고객 및 운용 조건 입력 -->
+    <section class="card input-col">
+      <div class="card-title">
+        <span>1. 고객 및 운용 조건 입력</span>
+        <span style="font-size:11px; color:var(--ma-slate); font-weight:500;">기준일: <strong id="poolDateLabel">2026-11-28</strong></span>
+      </div>
+
+      <div class="grid-2">
+        <div class="form-group">
+          <label for="companyName">기업명</label>
+          <input id="companyName" type="text" value="(주)일산테크놀로지" oninput="renderProposal()" />
+        </div>
+        <div class="form-group">
+          <label for="clientName">고객명</label>
+          <input id="clientName" type="text" value="홍길동 님" oninput="renderProposal()" />
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="riskProfile">투자자성향 선택 (당사 위험도 분류표 기준)</label>
+        <select id="riskProfile" onchange="renderProposal()">
+          <option value="성장형">성장형 (1~6등급 허용)</option>
+          <option value="성장추구형" selected>성장추구형 (2~6등급 허용)</option>
+          <option value="위험중립형">위험중립형 (3~6등급 허용)</option>
+          <option value="안정추구형">안정추구형 (4~6등급 허용)</option>
+          <option value="안정형">안정형 (5~6등급 허용)</option>
+        </select>
+      </div>
+
+      <!-- 투자자성향 반영 여부 선택 -->
+      <div class="profile-toggle-box">
+        <label>투자자성향 반영 여부 (필수 선택)</label>
+        <div class="radio-row">
+          <label class="radio-pill">
+            <input type="radio" name="applyProfile" value="true" checked onchange="renderProposal()" />
+            성향 반영 (권유 가능만)
+          </label>
+          <label class="radio-pill">
+            <input type="radio" name="applyProfile" value="false" onchange="renderProposal()" />
+            성향 무시 (목표수익률 우선)
+          </label>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="form-group">
+          <label for="targetYears">목표운용기간 (년)</label>
+          <input id="targetYears" type="number" min="1" max="40" value="10" oninput="renderProposal()" />
+        </div>
+        <div class="form-group">
+          <label for="targetReturn">목표 연 수익률 (%)</label>
+          <input id="targetReturn" type="number" step="0.1" min="0" max="30" value="8.0" oninput="renderProposal()" />
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="initialTransfer">즉시전환금 (원)</label>
+        <input id="initialTransfer" type="number" step="100000" min="0" value="50000000" oninput="renderProposal()" />
+      </div>
+
+      <div class="grid-2">
+        <div class="form-group">
+          <label for="annualSalary">연봉 (원)</label>
+          <input id="annualSalary" type="number" step="1000000" min="0" value="72000000" oninput="renderProposal()" />
+        </div>
+        <div class="form-group">
+          <label for="payCycle">납입주기 선택</label>
+          <select id="payCycle" onchange="renderProposal()">
+            <option value="monthly" selected>월납 (연봉 ÷ 12)</option>
+            <option value="quarterly">분기납 (연봉 ÷ 48)</option>
+            <option value="yearly">연납 (연봉 ÷ 12)</option>
+            <option value="none">없음 (IRP·거치형 / 0원)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="portfolioStyle">포트폴리오 구성 스타일</label>
+        <select id="portfolioStyle" onchange="renderProposal()">
+          <option value="balanced" selected>핵심 지수 + 배당/성장 균형형 (5~6종 분산)</option>
+          <option value="growth">성장·테마 집중형 (고수익 추구)</option>
+          <option value="income">배당·인컴 + 확정금리 안정형</option>
+          <option value="tdf">적격 TDF 중심 생애주기형</option>
+        </select>
+      </div>
+
+      <div class="calc-box" id="contribSummaryBox"></div>
+
+      <div class="pool-badge-bar">
+        <span id="poolSourceStatus">데이터 소스: 내장 Pool (185종)</span>
+        <button class="btn-secondary" style="padding:4px 9px; font-size:11px;" onclick="reloadExternalPool()">최신 Pool 새로고침</button>
+      </div>
+    </section>
+
+    <!-- 우측: 제안서 출력 시트 -->
+    <section class="proposal-sheet" id="proposalSheet">
+      <div class="prop-header">
+        <div class="prop-header-left">
+          <div class="org">MIRAE ASSET SECURITIES · 미래에셋증권 일산WM</div>
+          <h2 id="docTitle">퇴직연금(DC) 맞춤형 포트폴리오 제안서</h2>
+        </div>
+        <div class="prop-header-right">
+          <div>작성일: <strong id="issueDate">2026-11-28</strong></div>
+          <div>제안지점: <strong>미래에셋증권 일산WM</strong></div>
+        </div>
+      </div>
+
+      <div id="statusAlertArea"></div>
+
+      <div class="client-meta" id="clientMetaArea"></div>
+
+      <div class="summary-strip" id="kpiStrip"></div>
+
+      <h3 style="margin: 14px 0 6px; font-size: 15px; color: var(--ma-navy);">추천 포트폴리오 구성</h3>
+      <table class="port-table">
+        <thead>
+          <tr>
+            <th style="width: 28%;">상품명</th>
+            <th class="num" style="width: 14%;">기대수익률<br><span style="font-size:10px; font-weight:400;">(장기 연평균)</span></th>
+            <th class="num" style="width: 10%;">비중</th>
+            <th style="width: 34%;">특징</th>
+            <th class="center" style="width: 14%;">위험등급</th>
+          </tr>
+        </thead>
+        <tbody id="portfolioTableBody"></tbody>
+      </table>
+
+      <!-- 2페이지 이상 분량: 첨부된 미래에셋증권 퇴직연금 상품제안서(1p, 11p) 가입자 유의사항 전체 수록 -->
+      <div class="notices page-break-before" id="fullNoticesSection">
+        <h4>가입자 유의사항 및 주요 안내 (2페이지~3페이지 상세 안내)</h4>
+
+        <div class="notice-sec-title">■ 공통사항</div>
+        <ul>
+          <li><strong>[상품 결정]</strong> 사업자가 적립금 운용 상품을 제시하고 관련 정보를 제공하지만, 상품 결정 권한은 가입자 본인에게 있습니다.</li>
+          <li><strong>[가입자 권리]</strong> 가입자는 상품제안서에 기재되지 않은 상품 정보 또는 해당 사업자가 취급하지 않는 상품의 제공 등을 요청할 수 있는 권리가 있습니다.</li>
+          <li><strong>[근로자퇴직급여 보장법 근거 및 성격]</strong> 본 자료에 수록된 내용은 신뢰할 만한 자료 및 정보로부터 얻어진 것이나 당사는 그 정확성이나 완전성을 보장할 수 없습니다. 어떠한 경우에도 본 자료는 고객의 투자 결과에 대한 법적 책임소재에 대한 증빙자료로 사용될 수 없습니다. 본 자료는 상품 권유 또는 투자 권유의 목적이 없으며, 근로자퇴직급여 보장법 제21조 및 제28조를 근거로 하여 금융감독원의 표준 양식에 따라 작성되었습니다.</li>
+          <li><strong>[청약의 권유 및 투자설명서]</strong> 본 제안서는 청약의 권유를 목적으로 하지 않으며, 청약의 권유는 (예비·간이) 투자설명서에 따릅니다. 투자자는 금융상품에 대하여 미래에셋증권으로부터 충분한 설명을 받을 권리가 있으며, 가입 전 상품설명서 및 약관을 반드시 읽어보시기 바랍니다.</li>
+        </ul>
+
+        <div class="notice-sec-title">■ 원리금지급형 상품</div>
+        <ul>
+          <li><strong>[중도해지]</strong> 원리금지급형 상품은 중도해지 시 통상 만기까지 유지할 경우에 비해 낮은 금리가 적용되므로 중도해지 시 적용되는 금리수준 등을 사전에 확인하시기 바랍니다.</li>
+          <li><strong>[예금자보호]</strong> [DC, IRP](퇴직연금) 이 퇴직연금은 예금자보호법에 따라 예금보호 대상 금융상품으로 운용되는 적립금에 대하여 다른 보호상품과는 별도로 1인당 <strong>"1억원까지"</strong>(운용되는 금융상품 판매회사별 보호상품 합산) 보호됩니다. 단, 파생결합사채, 채권, 펀드, ETF, 리츠는 예금자보호법에 따라 보호되지 않습니다.</li>
+          <li><strong>[신용등급]</strong> 상품제공기관의 파산위험 등을 고려하여 상품제공기관의 신용등급 등을 확인하시기 바랍니다. (투자적격등급은 AAA/AA·A·BBB로 각 +, 0, - 순으로 구분)</li>
+          <li><strong>[물량제한]</strong> 물량 제한이 있는 상품의 경우에는 부담금 납입시기, 상품제공기관의 사정 등에 따라 가입자에게 제공되지 않을 수 있습니다.</li>
+          <li><strong>[금리표기]</strong> 표기된 금리는 가입자의 편의를 위해 모두 단리로 환산하여 기재하였습니다. 복리 상품의 경우 표기된 금리가 공시된 금리와 다를 수 있습니다. DC, IRP 계좌에서 투자 시 적용되는 금리는 동일합니다.</li>
+        </ul>
+
+        <div class="notice-sec-title">■ 계좌 수수료·세제 및 참고사항</div>
+        <ul>
+          <li><strong>[DC 퇴직연금 수수료]</strong> 자산관리수수료(후취) 연 0.10% ~ 0.28%, 운용관리수수료(후취) 연 0.10% ~ 0.30% (적립금별 상이, 자세한 사항은 홈페이지 참고).</li>
+          <li><strong>[IRP 퇴직연금 수수료]</strong> 자산관리수수료(후취) 연 0.1%, 운용관리수수료(후취) 1억원 미만 : 연 0.2%, 1억원 이상 ~ 3억원 미만 : 연 0.18%, 3억원 이상 : 연 0.15% (장기계약 할인 및 다이렉트 계좌의 수수료 등 자세한 사항은 홈페이지 참고).</li>
+          <li><strong>[과세안내]</strong> 중도인출 시 또는 IRP의 경우 계약기간 만료 전 중도해지하거나 계약기간 종료 후 연금 이외의 형태로 수령하는 경우 세액공제 받은 납입원금 및 수익에 대해 기타소득세(16.5%) 세율이 부과될 수 있습니다. 과세기준 및 과세방법은 향후 세법개정 등에 따라 변동될 수 있습니다.</li>
+          <li><strong>[실질금리 및 수익률]</strong> 상품운용에 따른 실질금리 및 수익률을 파악하기 위해서는 물가상승률을 감안하여야 합니다.</li>
+        </ul>
+
+        <div class="notice-sec-title">■ 채권 및 파생결합사채 유의사항</div>
+        <ul>
+          <li><strong>[채권 원금손실 위험]</strong> 발행사의 신용등급의 하락시 원금손실 발생이 가능하고, 발행사의 파산·부도시 원금 100% 손실이 발생할 수 있습니다. (투자적격등급은 AAA/AA·A·BBB 각 +, 0, - 순으로 구분)</li>
+          <li><strong>[파생결합사채]</strong> 이 금융투자상품은 발행사의 신용위험(부도 또는 파산 등)에 따른 원금손실이 발생할 수 있습니다. 수익률은 상환조건(조기 또는 만기) 등 충족시 지급될 수 있는 최대수익률에 불과하며 발행회사가 상환조건이나 수익률의 달성을 보장하지 아니하므로 상환조건 등을 충분히 감안하여 투자하시기 바랍니다. 투자자의 요청에 의한 중도상환시 원금 손실이 발생할 수 있으며, 원금 부분 지급이나 원금지급 상품의 경우 중도상환시 최대손실율을 초과할 수 있습니다.</li>
+        </ul>
+
+        <div class="notice-sec-title">■ 실적배당형 상품 (펀드, ETF)</div>
+        <ul>
+          <li><strong>[운용손실]</strong> 실적배당형 상품은 자산가격 변동, 환율 변동, 신용등급 하락, 부동산 가격 하락 등에 따라 투자 원금의 손실(0~100%)이 발생할 수 있으며, 그 손실은 투자자에게 귀속됩니다.</li>
+          <li><strong>[운용실적 및 분배금]</strong> 과거의 운용실적이 미래의 수익률을 보장하는 것은 아닙니다. 분배금을 지급하는 상품의 경우 운용결과에 따라 분배금이 변동되거나 원금이 감소할 수 있으며, 경우에 따라 분배금 지급이 중단될 수 있습니다.</li>
+          <li><strong>[보수·비용·환매수수료]</strong> 보수, 수수료, 증권거래비용, 기타비용이 추가로 발생할 수 있습니다. 퇴직연금 클래스의 경우 환매수수료가 발생하지 않습니다. 그 외 클래스의 경우 홈페이지를 참고하시기 바랍니다. 종류형 펀드의 경우 종류별 집합투자증권에 부과되는 보수·수수료 차이로 운용실적이 달라질 수 있습니다.</li>
+          <li><strong>[ETF 거래 및 계열사 안내]</strong> ETF 거래 시 추종하는 벤치마크와의 추적오차가 발생할 수 있습니다. 원자재 ETF의 경우 선물 교체로 인한 비용이 발생할 수 있습니다. 미래에셋자산운용은 당사와 계열사 관계에 있으며, TIGER ETF는 미래에셋자산운용에서 운용하는 ETF입니다.</li>
+        </ul>
+      </div>
+
+      <div class="prop-footer">
+        <span>작성: 미래에셋증권 일산WM</span>
+        <span>본 자료는 근로자퇴직급여 보장법 기준 안내 및 고객 상담 참고용입니다.</span>
+      </div>
+    </section>
+  </main>
+
+  <!-- 전체 상품 Pool 조회 모달 -->
+  <div class="modal-backdrop" id="poolBrowserModal">
+    <div class="modal-panel">
+      <div class="card-title">
+        <span>전체 상품 Pool 조회 (총 <span id="modalPoolCount">185</span>종)</span>
+        <button class="btn-secondary" onclick="closePoolBrowser()">닫기</button>
+      </div>
+      <div class="grid-2" style="margin-bottom:10px;">
+        <input id="poolSearchInput" type="text" placeholder="상품명, 운용사/발행사 검색..." oninput="renderPoolBrowserList()" />
+        <select id="poolCatFilter" onchange="renderPoolBrowserList()">
+          <option value="all">전체 상품군</option>
+          <option value="equity_etf">ETF (주식·섹터·배당·커버드콜)</option>
+          <option value="fund_tdf">펀드 및 적격TDF</option>
+          <option value="otc_bond">순수 장외채권</option>
+          <option value="deposit">정기예금</option>
+        </select>
+      </div>
+      <div style="max-height:55vh; overflow:auto; border:1px solid var(--ma-border); border-radius:8px;">
+        <table class="port-table" style="margin:0;">
+          <thead>
+            <tr>
+              <th>상품명</th>
+              <th>구분</th>
+              <th class="num">기대수익률</th>
+              <th class="center">위험등급</th>
+            </tr>
+          </thead>
+          <tbody id="poolBrowserBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const EMBEDDED_POOL = {"asOfDate": "2026-11-28", "meta": {"branch": "미래에셋증권 일산WM", "totalCount": 185, "countsByCategory": {"equity_etf": 95, "fund_and_tdf": 55, "otc_bond": 20, "deposit": 15}}, "items": [{"id": "ETF-001", "name": "TIGER 미국S&P500", "category": "equity_etf", "isRiskAsset": true, "isMirae": true, "riskGrade": 2, "expectedReturn": 10.4, "desc": "미국 대표 500대 우량기업에 분산 투자하는 핵심 지수 ETF입니다. 장기 우상향 성장과 배당 재투자 효과를 동시에 추구합니다.", "issuer": "미래에셋자산운용", "maturity": "", "rateType": "", "isNew": false}, {"id": "ETF-002", "name": "TIGER 미국나스닥100", "category": "equity_etf", "isRiskAsset": true, "isMirae": true, "riskGrade": 2, "expectedReturn": 13.8, "desc": "미국 기술·성장주 중심 나스닥100 지수를 추종합니다. 글로벌 혁신 산업 성장에 따른 높은 장기 기대수익을 추구합니다.", "issuer": "미래에셋자산운용", "maturity": "", "rateType": "", "isNew": false}, {"id": "ETF-003", "name": "TIGER 미국다우존스30", "category": "equity_etf", "isRiskAsset": true, "isMirae": true, "riskGrade": 2, "expectedReturn": 9.2, "desc": "미국 산업 대표 우량주 30종목에 투자합니다. 경기 방어력과 안정적인 대형주 중심 포트폴리오 구성에 적합합니다.", "issuer": "미래에셋자산운용", "maturity": "", "rateType": "", "isNew": false}, {"id": "ETF-004", "name": "TIGER 미국S&P500동일가중", "category": "equity_etf", "isRiskAsset": true, "isMirae": true, "riskGrade": 2, "expectedReturn": 9.8, "desc": "S&P500 구성 종목을 동일 비중으로 분산 투자합니다. 초대형주 쏠림을 완화하고 중소형 우량주 반등 수혜를 기대합니다.", "issuer": "미래에셋자산운용", "maturity": "", "rateType": "", "isNew": false}, {"id": "ETF-005", "name": "TIGER 미국MSCI리츠(합성 H)", "category": "equity_etf", "isRiskAsset": true, "isMirae": true, "riskGrade": 2, "expectedReturn": 7.6, "desc": "미국 상업용·주거용·데이터센터 리츠에 분산 투자합니다. 부동산 임대 수익 기반 배당과 인플레이션 방어를 도모합니다.", "issuer": "미래에셋자산운용", "maturity": "", "rateType": "", "isNew": false}, {"id": "ETF-006", "name": "TIGER 200", "category": "equity_etf", "isRiskAsset": true, "isMirae": true, "riskGrade": 2, "expectedReturn": 7.2, "desc": "국내 유가증권시장 대표 200대 기업에 투자하는 기본 지수 ETF입니다. 낮은 보수와 높은 유동성으로 국내 시장 성과를 추종합니다.", "issuer": "미래에셋자산운용", "maturity": "", "rateType": "", "isNew": false}, {"id": "ETF-007", "name": "TIGER 200IT", "category": "equity_etf", "isRiskAsset": true, "isMirae": true, "riskGrade": 2, "expectedReturn": 11.2, "desc": "국내 대표 IT 및 반도체 핵심 기업에 집중 투자합니다. 업황 사이클에 따른 탄력적인 성장을 노릴 수 있습니다.", "issuer": "미래에셋자산운용", "maturity": "", "rateType": "", "isNew": false}, {"id": "ETF-008", "name": "TIGER 200중공업", "category": "equity_etf", "isRiskAsset": true, "isMirae": true, "riskGrade": 2, "expectedReturn": 9.4, "desc": "국내 조선·기계·건설 등 중후장대 대표주에 투자합니다. 글로벌 수주 사이클 개선에 따른 실적 모멘텀을 반영합니다.", "issuer": "미래에셋자산운용", "maturity": "", "rateType": "", "isNew": false}, {"id": "ETF-009", "name": "TIGER 200금융", "category": "equity_etf", "isRiskAsset": true, "isMirae": true, "riskGrade": 2, "expectedReturn": 7.9, "desc": "국내 주요 금융지주·은행·보험주에 투자합니다. 주주환원 확대 및 안정적 배당 수익을 추구하는 섹터형 상품입니다.", "issuer": "미래에셋자산운용", "maturity": "", "rateType": "", "isNew": false}, {"id": "ETF-010", "name": "TIGER 200헬스케어", "category": "equity_etf", "isRiskAsset": true, "isMirae": true, "riskGrade": 2, "expectedReturn": 8.8, "desc": "국내 바이오·제약 대표 기업에 분산 투자합니다. 신약 개발 및 위탁생산(CDMO) 성장성을 반영합니다.", "issuer": "미래에셋자산운용", "maturity": "", "rateType": "", "isNew": false}, {"id": "ETF-011", "name": "TIGER MSCI Korea TR", "category": "equity_etf", "isRiskAsset": true, "isMirae": true, "riskGrade": 2, "expectedReturn": 7.5, "desc": "글로벌 기관 표준인 MSCI Korea 지수에 분배금 자동 재투자(TR)를 적용합니다. 장기 복리 극대화에 유리합니다.", "issuer": "미래에셋자산운용", "maturity": "", "rateType": "", "isNew": false}, {"id": "ETF-012", "name": "TIGER 코스닥150", "category": "equity_etf", "isRiskAsset": true, "isMirae": true, "riskGrade": 1, "expectedReturn": 8.5, "desc": "코스닥 시장 대표 150개 성장주에 투자합니다. IT·바이오 등 국내 혁신 성장 기업의 높은 탄력성을 추구합니다.", "issuer": "미래에셋자산운용", "maturity": "", "rateType": "", "isNew": false}, {"id": "ETF-013", "name": "TIGER 유로스탁스50(합성 H)", "category": "equity_etf", "isRiskAsset": true, "isMirae": true, "riskGrade": 2, "expectedReturn": 7.4, "desc": "유로존 대표 50대 우량기업에 환헤지 구조로 투자합니다. 미국 외 선진국 지역 분산 효과를 제공합니다.", "issuer": "미래에셋자산운용", "maturity": "", "rateType": "", "isNew": false}, {"id": "ETF-014", "name": "TIGER 일본니케이225", "category": "equity_etf", "isRiskAsset": true, "isMirae": true, "riskGrade": 2, "expectedReturn": 8.1, "desc": "일본 증시 대표 225개 기업에 투자합니다. 일본 기업 지배구조 개선과 수출·제조업 경쟁력 회복을 추구합니다.", "issuer": "미래에셋자산운용", "maturity": "", "rateType": "", "isNew": false}, {"id": "ETF-015", "name": "TIGER 인도니프티50", "category": "equity_etf", "isRiskAsset": true, "isMirae": true, "riskGrade": 2, "expectedReturn": 10.6, "desc": "인도 대형 우량주 50종목으로 구성된 Nifty50 지수를 추종합니다. 인구 구조와 내수 성장을 바탕으로 장기 고성장을 노립니다.", "issuer": "미래에셋자산운용", "maturity": "", "rateType": "", "isNew": false}, {"id": "ETF-016", "name": "TIGER 차이나CSI300", "category": "equity_etf", "isRiskAsset": true, "isMirae": true, "riskGrade": 2, "expectedReturn": 6.8, "desc": "중국 본토 상해·심천 대표 300대 대형주에 투자합니다. 중국 내수 및 핵심 산업 회복 국면 활용에 적합합니다.", "issuer": "미래에셋자산운용", "maturity": "", "rateType": "", "isNew": false}, {"id": "ETF-017", "name": "TIGER 차이나항셍테크", "category": "equity_etf", "isRiskAsset": true, "isMirae": true, "riskGrade": 1, "expectedReturn": 8.4, "desc": "홍콩 상장 중국 대표 빅테크·플랫폼 기업에 투자합니다. 높은 변동성을 감내하며 기술주 반등을 추구합니다.", "issuer": "미래에셋자산운용", "maturity": "", "rateType": "", "isNew": false}, {"id": "ETF-018", "name": "TIGER 미국필라델피아반도체나스닥", "category": "equity_etf", "isRiskAsset": true, "isMirae": true, "riskGrade": 1, "expectedReturn": 14.2, "desc": "글로벌 반도체 설계·장비·파운드리 핵심 기업에 투자합니다. AI 및 데이터센터 인프라 확장의 핵심 수혜 섹터입니다.", "issuer": "미래에셋자산운용", "maturity": "", "rateType": "", "isNew": false}, {"id": "ETF-019", "name": "TIGER 미국테크TOP10 INDXX", "category": "equity_etf", "isRiskAsset": true, "isMirae": true, "riskGrade": 1, "expectedReturn": 14.8, "desc": "미국 나스닥 상장 시가총액 상위 빅테크 10개 기업에 집중 투자합니다. 글로벌 플랫폼·AI 주도주의 성장을 직접 반영합니다.", "issuer": "미래에셋자산운용", "maturity": "", "rateType": "", "isNew": false}, {"id": "ETF-020", "name": "TIGER 글로벌AI전력인프라", "category": "equity_etf", "isRiskAsset": true, "isMirae": true, "riskGrade": 2, "expectedReturn": 11.8, "desc": "AI 데이터센터 확산에 필수적인 전력망·변압기·원전 밸류체인에 투자합니다. 중장기 인프라 투자 사이클을 겨냥합니다.", "issuer": "미래에셋자산운용", "maturity": "", "rateType": "", "isNew": false}, {"id": "ETF-021", "name": "TIGER 미국배당다우존스", "category": "equity_etf", "isRiskAsset": true, "isMirae": true, "riskGrade": 2, "expectedReturn": 8.9, "desc": "10년 이상 연속 배당을 지급한 미국 우량 배당성장주에 투자합니다. 하락장 방어력과 안정적 현금흐름을 겸비했습니다.", "issuer": "미래에셋자산운용", "maturity": "", "rateType": "", "isNew": false}, {"id": "ETF-022", "name": "TIGER 미국배당다우존스타겟커버드콜2호", "category": "equity_etf", "isRiskAsset": true, "isMirae": true, "riskGrade": 2, "expectedReturn": 9.4, "desc": "미국 배당성장주에 일부 콜옵션 매도 전략을 결합해 연 10% 내외 목표 분배와 주가 상승 참여를 동시에 노립니다.", "issuer": "미래에셋자산운용", "maturity": "", "rateType": "", "isNew": false}, {"id": "ETF-023", "name": "TIGER 미국배당다우존스타겟데일리커버드콜", "category": "equity_etf", "isRiskAsset": true, "isMirae": true, "riskGrade": 2, "expectedReturn": 9.6, "desc": "데일리 옵션 전략으로 옵션 매도 비중을 줄이면서 높은 인컴과 기초지수 상승 추종력을 높인 상품입니다.", "issuer": "미래에셋자산운용", "maturity": "", "rateType": "", "isNew": false}, {"id": "ETF-024", "name": "TIGER 미국나스닥100타겟데일리커버드콜", "category": "equity_etf", "isRiskAsset": true, "isMirae": true, "riskGrade": 2, "expectedReturn": 11.5, "desc": "나스닥100 지수 성장에 참여하면서 데일리 커버드콜 전략을 통해 정기적인 고배당 현금흐름을 추구합니다.", "issuer": "미래에셋자산운용", "maturity": "", "rateType": "", "isNew": false}, {"id": "ETF-025", "name": "TIGER 미국S&P500타겟데일리커버드콜", "category": "equity_etf", "isRiskAsset": true, "isMirae": true, "riskGrade": 2, "expectedReturn": 9.9, "desc": "S&P500 기반에 데일리 옵션 프리미엄을 더해 안정적 분배금과 시장 지수 상승 참여를 조화시킨 상품입니다.", "issuer": "미래에셋자산운용", "maturity": "", "rateType": "", "isNew": false}, {"id": "ETF-026", "name": "TIGER 미국테크TOP10타겟커버드콜", "category": "equity_etf", "isRiskAsset": true, "isMirae": true, "riskGrade": 2, "expectedReturn": 12.1, "desc": "미국 빅테크 상위 10개 종목과 타겟 커버드콜을 결합해 성장성과 높은 월분배 인컴을 동시에 추구합니다.", "issuer": "미래에셋자산운용", "maturity": "", "rateType": "", "isNew": false}, {"id": "ETF-027", "name": "TIGER 배당커버드콜액티브", "category": "equity_etf", "isRiskAsset": true, "isMirae": true, "riskGrade": 2, "expectedReturn": 8.7, "desc": "국내 우량 배당주 선별과 액티브 커버드콜 운용을 통해 횡보·완만 상승장에서 초과 인컴을 도모합니다.", "issuer": "미래에셋자산운용", "maturity": "", "rateType": "", "isNew": false}, {"id": "ETF-028", "name": "TIGER 코리아배당다우존스", "category": "equity_etf", "isRiskAsset": true, "isMirae": true, "riskGrade": 2, "expectedReturn": 8.4, "desc": "국내 고배당·재무건전성 우수 기업에 분산 투자합니다. 주주환원 정책 강화 수혜와 안정적 배당을 추구합니다.", "issuer": "미래에셋자산운용", "maturity": "", "rateType": "", "isNew": false}, {"id": "ETF-029", "name": "TIGER 은행고배당플러스TOP10", "category": "equity_etf", "isRiskAsset": true, "isMirae": true, "riskGrade": 2, "expectedReturn": 8.6, "desc": "국내 주요 금융지주 및 고배당 보험주 10종목에 집중 투자해 높은 배당수익률과 밸류업 모멘텀을 추구합니다.", "issuer": "미래에셋자산운용", "maturity": "", "rateType": "", "isNew": false}, {"id": "ETF-030", "name": "TIGER 리츠부동산인프라", "category": "equity_etf", "isRiskAsset": true, "isMirae": true, "riskGrade": 2, "expectedReturn": 6.8, "desc": "국내 상장 우량 리츠와 인프라 펀드에 분산 투자합니다. 매월 안정적인 배당 인컴을 확보하는 데 유용합니다.", "issuer": "미래에셋자산운용", "maturity": "", "rateType": "", "isNew": false}, {"id": "ETF-031", "name": "TIGER 반도체TOP10", "category": "equity_etf", "isRiskAsset": true, "isMirae": true, "riskGrade": 1, "expectedReturn": 12.5, "desc": "삼성전자·SK하이닉스 등 국내 반도체 대표 10개 기업에 집중 투자합니다. 메모리·AI 반도체 업황 회복을 반영합니다.", "issuer": "미래에셋자산운용", "maturity": "", "rateType": "", "isNew": false}, {"id": "ETF-032", "name": "TIGER AI반도체핵심공정", "category": "equity_etf", "isRiskAsset": true, "isMirae": true, "riskGrade": 1, "expectedReturn": 12.2, "desc": "HBM·후공정·패키징 등 AI 반도체 핵심 소부장 기업에 투자합니다. 기술 고도화에 따른 실적 성장을 추구합니다.", "issuer": "미래에셋자산운용", "maturity": "", "rateType": "", "isNew": false}, {"id": "ETF-033", "name": "TIGER 조선TOP10", "category": "equity_etf", "isRiskAsset": true, "isMirae": true, "riskGrade": 1, "expectedReturn": 11.4, "desc": "국내 대형 조선사 및 핵심 기자재 기업에 집중 투자합니다. 친환경 선박 및 특수선 수주 잔고 확대를 반영합니다.", "issuer": "미래에셋자산운용", "maturity": "", "rateType": "", "isNew": false}, {"id": "ETF-034", "name": "TIGER K방산&우주", "category": "equity_etf", "isRiskAsset": true, "isMirae": true, "riskGrade": 1, "expectedReturn": 11.9, "desc": "글로벌 수출 경쟁력을 갖춘 국내 방위산업 및 우주항공 핵심 기업에 투자합니다. 장기 수주 기반 실적 성장을 노립니다.", "issuer": "미래에셋자산운용", "maturity": "", "rateType": "", "isNew": false}, {"id": "ETF-035", "name": "TIGER 2차전지소재Fn", "category": "equity_etf", "isRiskAsset": true, "isMirae": true, "riskGrade": 1, "expectedReturn": 9.5, "desc": "양극재 등 국내 2차전지 핵심 소재 기업에 투자합니다. 전기차·ESS 중장기 수요 회복 시 높은 반등 탄력성을 가집니다.", "issuer": "미래에셋자산운용", "maturity": "", "rateType": "", "isNew": false}, {"id": "ETF-036", "name": "TIGER 바이오TOP10", "category": "equity_etf", "isRiskAsset": true, "isMirae": true, "riskGrade": 1, "expectedReturn": 9.7, "desc": "국내 바이오·헬스케어 시가총액 상위 10개 기업에 집중 투자합니다. 기술수출 및 글로벌 임상 성과를 반영합니다.", "issuer": "미래에셋자산운용", "maturity": "", "rateType": "", "isNew": false}, {"id": "ETF-037", "name": "TIGER 글로벌리튬&2차전지SOLACTIVE(합성)", "category": "equity_etf", "isRiskAsset": true, "isMirae": true, "riskGrade": 1, "expectedReturn": 9.1, "desc": "글로벌 리튬 채굴 및 배터리 제조 밸류체인에 분산 투자합니다. 전 세계 친환경 에너지 전환 수요를 추종합니다.", "issuer": "미래에셋자산운용", "maturity": "", "rateType": "", "isNew": false}, {"id": "ETF-038", "name": "TIGER 차이나전기차SOLACTIVE", "category": "equity_etf", "isRiskAsset": true, "isMirae": true, "riskGrade": 1, "expectedReturn": 8.6, "desc": "중국 대표 전기차 완성차 및 배터리 기업에 투자합니다. 글로벌 전기차 시장 점유율 확대 모멘텀을 추구합니다.", "issuer": "미래에셋자산운용", "maturity": "", "rateType": "", "isNew": false}, {"id": "ETF-039", "name": "TIGER 글로벌온디바이스AI", "category": "equity_etf", "isRiskAsset": true, "isMirae": true, "riskGrade": 1, "expectedReturn": 12.4, "desc": "스마트폰·PC 등 기기 자체에서 AI를 구동하는 NPU·반도체 설계 기업에 투자합니다. 차세대 AI 확산 수혜를 노립니다.", "issuer": "미래에셋자산운용", "maturity": "", "rateType": "", "isNew": false}, {"id": "ETF-040", "name": "TIGER 미국AI빅테크10", "category": "equity_etf", "isRiskAsset": true, "isMirae": true, "riskGrade": 1, "expectedReturn": 14.0, "desc": "AI 모델·클라우드·반도체 생태계를 주도하는 미국 빅테크 10개사에 압축 투자합니다.", "issuer": "미래에셋자산운용", "maturity": "", "rateType": "", "isNew": false}, {"id": "ETF-041", "name": "TIGER 글로벌자율주행&전기차SOLACTIVE", "category": "equity_etf", "isRiskAsset": true, "isMirae": true, "riskGrade": 2, "expectedReturn": 9.3, "desc": "자율주행 소프트웨어·센서 및 전기차 글로벌 핵심 기업에 분산 투자합니다. 모빌리티 혁신 성장을 추구합니다.", "issuer": "미래에셋자산운용", "maturity": "", "rateType": "", "isNew": false}, {"id": "ETF-042", "name": "TIGER 글로벌클라우드컴퓨팅INDXX", "category": "equity_etf", "isRiskAsset": true, "isMirae": true, "riskGrade": 2, "expectedReturn": 11.1, "desc": "클라우드 인프라·SaaS 플랫폼 기업에 투자합니다. 기업 디지털 전환과 AI 워크로드 증가의 수혜를 반영합니다.", "issuer": "미래에셋자산운용", "maturity": "", "rateType": "", "isNew": false}, {"id": "ETF-043", "name": "TIGER 미국S&P500+10%프리미엄초단기옵션", "category": "equity_etf", "isRiskAsset": true, "isMirae": true, "riskGrade": 2, "expectedReturn": 10.1, "desc": "S&P500 지수 추종과 초단기 옵션 전략을 결합해 연 10% 수준의 프리미엄 분배와 시장 상승 참여를 추구합니다.", "issuer": "미래에셋자산운용", "maturity": "", "rateType": "", "isNew": false}, {"id": "ETF-044", "name": "TIGER 미국AI소프트웨어TOP4Plus", "category": "equity_etf", "isRiskAsset": true, "isMirae": true, "riskGrade": 1, "expectedReturn": 13.4, "desc": "AI 응용 소프트웨어 및 데이터 분석 선도 기업에 집중 투자합니다. AI 상용화 확산에 따른 매출 성장을 노립니다.", "issuer": "미래에셋자산운용", "maturity": "", "rateType": "", "isNew": false}, {"id": "ETF-045", "name": "TIGER 지주회사", "category": "equity_etf", "isRiskAsset": true, "isMirae": true, "riskGrade": 2, "expectedReturn": 7.8, "desc": "국내 주요 그룹 지주회사에 분산 투자합니다. 자사주 소각·배당 확대 등 지배구조 개선 수혜를 기대합니다.", "issuer": "미래에셋자산운용", "maturity": "", "rateType": "", "isNew": false}, {"id": "ETF-046", "name": "KODEX 미국S&P500", "category": "equity_etf", "isRiskAsset": true, "isMirae": false, "riskGrade": 2, "expectedReturn": 10.4, "desc": "미국 S&P500 지수를 추종하는 대표 ETF입니다. 낮은 보수로 미국 대형 우량주 전반에 분산 투자합니다.", "issuer": "삼성자산운용", "maturity": "", "rateType": "", "isNew": false}, {"id": "ETF-047", "name": "KODEX 미국나스닥100", "category": "equity_etf", "isRiskAsset": true, "isMirae": false, "riskGrade": 2, "expectedReturn": 13.8, "desc": "미국 나스닥100 지수를 추종해 글로벌 혁신 기술주에 장기 투자합니다. 높은 자본차익 잠재력을 보유합니다.", "issuer": "삼성자산운용", "maturity": "", "rateType": "", "isNew": false}, {"id": "ETF-048", "name": "KODEX 200", "category": "equity_etf", "isRiskAsset": true, "isMirae": false, "riskGrade": 2, "expectedReturn": 7.2, "desc": "국내 대표 지수인 KOSPI200을 추종합니다. 풍부한 유동성과 안정적인 지수 복제력을 갖춘 기본형 상품입니다.", "issuer": "삼성자산운용", "maturity": "", "rateType": "", "isNew": false}, {"id": "ETF-049", "name": "KODEX 200IT TR", "category": "equity_etf", "isRiskAsset": true, "isMirae": false, "riskGrade": 2, "expectedReturn": 10.8, "desc": "국내 IT 섹터 지수에 분배금 자동 재투자를 적용해 복리 효과를 극대화하는 섹터형 ETF입니다.", "issuer": "삼성자산운용", "maturity": "", "rateType": "", "isNew": false}, {"id": "ETF-050", "name": "KODEX 미국배당다우존스", "category": "equity_etf", "isRiskAsset": true, "isMirae": false, "riskGrade": 2, "expectedReturn": 8.9, "desc": "미국 배당성장 우량주 지수를 추종합니다. 경기 방어력과 꾸준한 분배금 성장을 동시에 추구합니다.", "issuer": "삼성자산운용", "maturity": "", "rateType": "", "isNew": false}, {"id": "ETF-051", "name": "KODEX 미국AI전력핵심인프라", "category": "equity_etf", "isRiskAsset": true, "isMirae": false, "riskGrade": 2, "expectedReturn": 11.7, "desc": "미국 전력망·발전설비·데이터센터 인프라 핵심 기업에 투자합니다. AI 전력 수요 급증의 직접적 수혜를 노립니다.", "issuer": "삼성자산운용", "maturity": "", "rateType": "", "isNew": false}, {"id": "ETF-052", "name": "KODEX AI반도체핵심장비", "category": "equity_etf", "isRiskAsset": true, "isMirae": false, "riskGrade": 1, "expectedReturn": 12.1, "desc": "국내 AI 반도체 전공정·후공정 핵심 장비사에 집중 투자합니다. 설비투자 확대 사이클을 반영합니다.", "issuer": "삼성자산운용", "maturity": "", "rateType": "", "isNew": false}, {"id": "ETF-053", "name": "KODEX 미국서학개미", "category": "equity_etf", "isRiskAsset": true, "isMirae": false, "riskGrade": 1, "expectedReturn": 13.2, "desc": "국내 해외주식 투자자 보관금액 상위 미국 핵심 종목에 투자합니다. 글로벌 주도주 트렌드를 반영합니다.", "issuer": "삼성자산운용", "maturity": "", "rateType": "", "isNew": false}, {"id": "ETF-054", "name": "KODEX 미국배당커버드콜액티브", "category": "equity_etf", "isRiskAsset": true, "isMirae": false, "riskGrade": 2, "expectedReturn": 9.5, "desc": "미국 배당성장주 포트폴리오에 탄력적인 커버드콜 운용을 더해 안정적 월분배와 주가 방어를 추구합니다.", "issuer": "삼성자산운용", "maturity": "", "rateType": "", "isNew": false}, {"id": "ETF-055", "name": "KODEX 고배당주", "category": "equity_etf", "isRiskAsset": true, "isMirae": false, "riskGrade": 2, "expectedReturn": 8.2, "desc": "국내 고배당 우량주에 분산 투자해 안정적인 배당 수익과 가치주 재평가 효과를 기대합니다.", "issuer": "삼성자산운용", "maturity": "", "rateType": "", "isNew": false}, {"id": "ETF-056", "name": "KODEX 삼성그룹", "category": "equity_etf", "isRiskAsset": true, "isMirae": false, "riskGrade": 2, "expectedReturn": 8.8, "desc": "삼성전자·삼성바이오로직스·삼성물산 등 삼성그룹 핵심 계열사에 분산 투자하는 그룹주 ETF입니다.", "issuer": "삼성자산운용", "maturity": "", "rateType": "", "isNew": false}, {"id": "ETF-057", "name": "KODEX 인도Nifty50", "category": "equity_etf", "isRiskAsset": true, "isMirae": false, "riskGrade": 2, "expectedReturn": 10.6, "desc": "인도 대표 대형주 50종목에 투자합니다. 고성장 신흥국 핵심 시장인 인도의 장기 경제 성장을 반영합니다.", "issuer": "삼성자산운용", "maturity": "", "rateType": "", "isNew": false}, {"id": "ETF-058", "name": "ACE 미국S&P500", "category": "equity_etf", "isRiskAsset": true, "isMirae": false, "riskGrade": 2, "expectedReturn": 10.4, "desc": "미국 S&P500 지수를 추종하는 장기 적립식 핵심 ETF입니다. 미국 시장 전반의 성장을 안정적으로 추종합니다.", "issuer": "한국투자신탁운용", "maturity": "", "rateType": "", "isNew": false}, {"id": "ETF-059", "name": "ACE 미국나스닥100", "category": "equity_etf", "isRiskAsset": true, "isMirae": false, "riskGrade": 2, "expectedReturn": 13.8, "desc": "미국 나스닥100 지수 추종 ETF로 글로벌 빅테크·혁신기업에 분산 투자합니다.", "issuer": "한국투자신탁운용", "maturity": "", "rateType": "", "isNew": false}, {"id": "ETF-060", "name": "ACE 미국빅테크TOP7 Plus", "category": "equity_etf", "isRiskAsset": true, "isMirae": false, "riskGrade": 1, "expectedReturn": 13.5, "desc": "미국 빅테크 상위 7개 핵심 기업에 높은 비중으로 투자합니다. AI·클라우드 선도 기업의 성장을 집중 추구합니다.", "issuer": "한국투자신탁운용", "maturity": "", "rateType": "", "isNew": false}, {"id": "ETF-061", "name": "ACE 글로벌반도체TOP4 Plus SOLACTIVE", "category": "equity_etf", "isRiskAsset": true, "isMirae": false, "riskGrade": 1, "expectedReturn": 14.1, "desc": "메모리·비메모리·파운드리·장비 분야 글로벌 1위 반도체 4대장에 집중 투자합니다.", "issuer": "한국투자신탁운용", "maturity": "", "rateType": "", "isNew": false}, {"id": "ETF-062", "name": "ACE 미국배당다우존스", "category": "equity_etf", "isRiskAsset": true, "isMirae": false, "riskGrade": 2, "expectedReturn": 8.9, "desc": "미국 배당성장 우량주에 분산 투자해 안정적인 분배금과 장기 자본 성장을 추구합니다.", "issuer": "한국투자신탁운용", "maturity": "", "rateType": "", "isNew": false}, {"id": "ETF-063", "name": "ACE AI반도체포커스", "category": "equity_etf", "isRiskAsset": true, "isMirae": false, "riskGrade": 1, "expectedReturn": 12.3, "desc": "국내 HBM 및 AI 반도체 핵심 기업에 압축 투자합니다. 반도체 업황 호조 시 높은 탄력성을 기대합니다.", "issuer": "한국투자신탁운용", "maturity": "", "rateType": "", "isNew": false}, {"id": "ETF-064", "name": "ACE 미국30년국채액티브(H)", "category": "equity_etf", "isRiskAsset": true, "isMirae": false, "riskGrade": 3, "expectedReturn": 5.2, "desc": "미국 장기국채에 투자하는 상품으로 금리 인하 사이클에서 자본차익과 이자 수익을 추구합니다.", "issuer": "한국투자신탁운용", "maturity": "", "rateType": "", "isNew": false}, {"id": "ETF-065", "name": "ACE KRX금현물", "category": "equity_etf", "isRiskAsset": true, "isMirae": false, "riskGrade": 3, "expectedReturn": 7.1, "desc": "국내 금 현물 가격을 추종하는 ETF입니다. 인플레이션 및 지정학적 리스크 헤지 수단으로 활용됩니다.", "issuer": "한국투자신탁운용", "maturity": "", "rateType": "", "isNew": false}, {"id": "ETF-066", "name": "ACE 글로벌AI맞춤형반도체", "category": "equity_etf", "isRiskAsset": true, "isMirae": false, "riskGrade": 1, "expectedReturn": 13.6, "desc": "ASIC 등 빅테크 맞춤형 AI 칩 설계·제조 기업에 투자합니다. AI 인프라 다변화의 핵심 수혜를 노립니다.", "issuer": "한국투자신탁운용", "maturity": "", "rateType": "", "isNew": false}, {"id": "ETF-067", "name": "ACE 테슬라밸류체인액티브", "category": "equity_etf", "isRiskAsset": true, "isMirae": false, "riskGrade": 1, "expectedReturn": 11.9, "desc": "전기차·자율주행·휴머노이드 로봇 생태계 핵심 기업에 액티브하게 투자합니다.", "issuer": "한국투자신탁운용", "maturity": "", "rateType": "", "isNew": false}, {"id": "ETF-068", "name": "RISE 미국S&P500", "category": "equity_etf", "isRiskAsset": true, "isMirae": false, "riskGrade": 2, "expectedReturn": 10.4, "desc": "미국 대표 500대 기업에 투자하는 저보수 인덱스 ETF입니다. 퇴직연금 장기 적립식 운용에 적합합니다.", "issuer": "KB자산운용", "maturity": "", "rateType": "", "isNew": false}, {"id": "ETF-069", "name": "RISE 미국나스닥100", "category": "equity_etf", "isRiskAsset": true, "isMirae": false, "riskGrade": 2, "expectedReturn": 13.8, "desc": "미국 나스닥100 지수 추종 ETF로 미국 대형 기술주에 효율적으로 분산 투자합니다.", "issuer": "KB자산운용", "maturity": "", "rateType": "", "isNew": false}, {"id": "ETF-070", "name": "RISE 네트워크인프라", "category": "equity_etf", "isRiskAsset": true, "isMirae": false, "riskGrade": 1, "expectedReturn": 11.5, "desc": "AI 데이터센터 트래픽 증가에 따른 통신·네트워크 장비 인프라 기업에 집중 투자합니다.", "issuer": "KB자산운용", "maturity": "", "rateType": "", "isNew": false}, {"id": "ETF-071", "name": "RISE AI&로봇", "category": "equity_etf", "isRiskAsset": true, "isMirae": false, "riskGrade": 1, "expectedReturn": 11.2, "desc": "국내외 인공지능 소프트웨어 및 지능형 로봇 핵심 기업에 투자합니다. 자동화 산업 성장을 추구합니다.", "issuer": "KB자산운용", "maturity": "", "rateType": "", "isNew": false}, {"id": "ETF-072", "name": "RISE 글로벌원자력", "category": "equity_etf", "isRiskAsset": true, "isMirae": false, "riskGrade": 1, "expectedReturn": 11.6, "desc": "원전 건설·설비·우라늄 등 글로벌 원자력 밸류체인에 투자합니다. AI 전력난 대안 에너지 수혜를 반영합니다.", "issuer": "KB자산운용", "maturity": "", "rateType": "", "isNew": false}, {"id": "ETF-073", "name": "RISE 미국배당100데일리고정커버드콜", "category": "equity_etf", "isRiskAsset": true, "isMirae": false, "riskGrade": 2, "expectedReturn": 9.5, "desc": "미국 배당성장주에 데일리 고정 비중 커버드콜을 적용해 예측 가능한 인컴과 시장 추종을 병행합니다.", "issuer": "KB자산운용", "maturity": "", "rateType": "", "isNew": false}, {"id": "ETF-074", "name": "RISE 버크셔포트폴리오TOP10", "category": "equity_etf", "isRiskAsset": true, "isMirae": false, "riskGrade": 2, "expectedReturn": 10.2, "desc": "버크셔 해서웨이 및 핵심 보유 우량주에 집중 투자합니다. 가치투자 기반의 안정적 장기 성장을 추구합니다.", "issuer": "KB자산운용", "maturity": "", "rateType": "", "isNew": false}, {"id": "ETF-075", "name": "RISE 200", "category": "equity_etf", "isRiskAsset": true, "isMirae": false, "riskGrade": 2, "expectedReturn": 7.2, "desc": "KOSPI200 지수를 추종하는 국내 대표 대형주 인덱스 ETF입니다.", "issuer": "KB자산운용", "maturity": "", "rateType": "", "isNew": false}, {"id": "ETF-076", "name": "SOL 미국배당다우존스", "category": "equity_etf", "isRiskAsset": true, "isMirae": false, "riskGrade": 2, "expectedReturn": 8.9, "desc": "국내 대표 월배당 미국 배당성장 ETF입니다. 안정적인 배당 성장과 장기 자산 증식을 추구합니다.", "issuer": "신한자산운용", "maturity": "", "rateType": "", "isNew": false}, {"id": "ETF-077", "name": "SOL 미국배당다우존스(H)", "category": "equity_etf", "isRiskAsset": true, "isMirae": false, "riskGrade": 2, "expectedReturn": 8.5, "desc": "미국 배당성장주에 환헤지를 적용해 원/달러 환율 변동 위험을 낮추면서 월분배를 추구합니다.", "issuer": "신한자산운용", "maturity": "", "rateType": "", "isNew": false}, {"id": "ETF-078", "name": "SOL AI반도체소부장", "category": "equity_etf", "isRiskAsset": true, "isMirae": false, "riskGrade": 1, "expectedReturn": 12.2, "desc": "국내 AI 반도체 소재·부품·장비 우량 기업에 집중 투자합니다. 기술 국산화 및 HBM 수혜를 반영합니다.", "issuer": "신한자산운용", "maturity": "", "rateType": "", "isNew": false}, {"id": "ETF-079", "name": "SOL 조선TOP3플러스", "category": "equity_etf", "isRiskAsset": true, "isMirae": false, "riskGrade": 1, "expectedReturn": 11.6, "desc": "국내 빅3 조선사와 핵심 기자재 기업에 집중 투자합니다. 슈퍼사이클 실적 개선을 추구합니다.", "issuer": "신한자산운용", "maturity": "", "rateType": "", "isNew": false}, {"id": "ETF-080", "name": "SOL 미국AI전력인프라", "category": "equity_etf", "isRiskAsset": true, "isMirae": false, "riskGrade": 2, "expectedReturn": 11.8, "desc": "미국 전력망·변압기·데이터센터 냉각 등 전력 인프라 밸류체인에 투자합니다.", "issuer": "신한자산운용", "maturity": "", "rateType": "", "isNew": false}, {"id": "ETF-081", "name": "SOL 미국S&P500", "category": "equity_etf", "isRiskAsset": true, "isMirae": false, "riskGrade": 2, "expectedReturn": 10.4, "desc": "미국 S&P500 지수를 추종하며 월분배 구조를 갖춘 코어 지수형 ETF입니다.", "issuer": "신한자산운용", "maturity": "", "rateType": "", "isNew": false}, {"id": "ETF-082", "name": "SOL 미국테크TOP10", "category": "equity_etf", "isRiskAsset": true, "isMirae": false, "riskGrade": 1, "expectedReturn": 14.3, "desc": "미국 빅테크 상위 10종목에 압축 투자해 글로벌 AI·플랫폼 산업 성장을 추구합니다.", "issuer": "신한자산운용", "maturity": "", "rateType": "", "isNew": false}, {"id": "ETF-083", "name": "SOL 한국형글로벌반도체액티브", "category": "equity_etf", "isRiskAsset": true, "isMirae": false, "riskGrade": 1, "expectedReturn": 13.7, "desc": "미국·한국·대만 등 글로벌 반도체 핵심 기업을 액티브하게 선별 투자합니다.", "issuer": "신한자산운용", "maturity": "", "rateType": "", "isNew": false}, {"id": "ETF-084", "name": "PLUS 글로벌HBM반도체", "category": "equity_etf", "isRiskAsset": true, "isMirae": false, "riskGrade": 1, "expectedReturn": 13.9, "desc": "AI 가속기 핵심 부품인 고대역폭메모리(HBM) 밸류체인에 집중 투자합니다.", "issuer": "한화자산운용", "maturity": "", "rateType": "", "isNew": false}, {"id": "ETF-085", "name": "PLUS K방산", "category": "equity_etf", "isRiskAsset": true, "isMirae": false, "riskGrade": 1, "expectedReturn": 12.0, "desc": "국내 대표 방산 수출 기업에 집중 투자합니다. 지정학적 수요 증가와 수출 확대를 반영합니다.", "issuer": "한화자산운용", "maturity": "", "rateType": "", "isNew": false}, {"id": "ETF-086", "name": "PLUS 고배당주", "category": "equity_etf", "isRiskAsset": true, "isMirae": false, "riskGrade": 2, "expectedReturn": 8.3, "desc": "예상 배당수익률 상위 국내 우량주에 분산 투자해 안정적인 배당 현금흐름을 추구합니다.", "issuer": "한화자산운용", "maturity": "", "rateType": "", "isNew": false}, {"id": "ETF-087", "name": "PLUS 미국S&P500성장주", "category": "equity_etf", "isRiskAsset": true, "isMirae": false, "riskGrade": 2, "expectedReturn": 11.8, "desc": "S&P500 내 매출·이익 성장성이 높은 우량 성장주에 선별 투자합니다.", "issuer": "한화자산운용", "maturity": "", "rateType": "", "isNew": false}, {"id": "ETF-088", "name": "PLUS 심층수AI전력인프라", "category": "equity_etf", "isRiskAsset": true, "isMirae": false, "riskGrade": 2, "expectedReturn": 11.4, "desc": "글로벌 전력 인프라 및 데이터센터 설비 기업에 투자합니다.", "issuer": "한화자산운용", "maturity": "", "rateType": "", "isNew": false}, {"id": "ETF-089", "name": "HANARO FnK-반도체", "category": "equity_etf", "isRiskAsset": true, "isMirae": false, "riskGrade": 1, "expectedReturn": 12.6, "desc": "국내 반도체 대표 대형주와 핵심 소부장 기업에 균형 있게 투자합니다.", "issuer": "NH-Amundi자산운용", "maturity": "", "rateType": "", "isNew": false}, {"id": "ETF-090", "name": "HANARO 글로벌금채굴기업", "category": "equity_etf", "isRiskAsset": true, "isMirae": false, "riskGrade": 1, "expectedReturn": 8.4, "desc": "글로벌 주요 금 채굴 기업에 투자해 금 가격 상승 시 영업 레버리지 효과를 추구합니다.", "issuer": "NH-Amundi자산운용", "maturity": "", "rateType": "", "isNew": false}, {"id": "ETF-091", "name": "HANARO 원자력iSelect", "category": "equity_etf", "isRiskAsset": true, "isMirae": false, "riskGrade": 1, "expectedReturn": 11.3, "desc": "국내 원전 설비·건설·운영 핵심 기업에 투자합니다. 글로벌 원전 르네상스 수혜를 노립니다.", "issuer": "NH-Amundi자산운용", "maturity": "", "rateType": "", "isNew": false}, {"id": "ETF-092", "name": "HANARO 200", "category": "equity_etf", "isRiskAsset": true, "isMirae": false, "riskGrade": 2, "expectedReturn": 7.2, "desc": "국내 대표 200개 기업에 분산 투자하는 코어 인덱스 ETF입니다.", "issuer": "NH-Amundi자산운용", "maturity": "", "rateType": "", "isNew": false}, {"id": "ETF-093", "name": "WON 반도체밸류체인액티브", "category": "equity_etf", "isRiskAsset": true, "isMirae": false, "riskGrade": 1, "expectedReturn": 12.4, "desc": "반도체 업황과 밸류체인 변화에 맞춰 종목 비중을 유연하게 조절하는 액티브 ETF입니다.", "issuer": "우리자산운용", "maturity": "", "rateType": "", "isNew": false}, {"id": "ETF-094", "name": "TIMEFOLIO 미국나스닥100액티브", "category": "equity_etf", "isRiskAsset": true, "isMirae": false, "riskGrade": 1, "expectedReturn": 14.5, "desc": "나스닥100을 벤치마크로 삼아 주도 섹터와 종목을 액티브하게 선별해 초과수익을 추구합니다.", "issuer": "타임폴리오자산운용", "maturity": "", "rateType": "", "isNew": false}, {"id": "ETF-095", "name": "TIMEFOLIO 글로벌AI인공지능액티브", "category": "equity_etf", "isRiskAsset": true, "isMirae": false, "riskGrade": 1, "expectedReturn": 14.4, "desc": "글로벌 AI 하드웨어·소프트웨어·전력 인프라 핵심 종목을 액티브하게 교체하며 운용합니다.", "issuer": "타임폴리오자산운용", "maturity": "", "rateType": "", "isNew": false}, {"id": "FND-001", "name": "미래에셋코어테크증권자투자신탁(주식)종류C-P2e", "category": "equity_fund", "isRiskAsset": true, "isMirae": true, "riskGrade": 2, "expectedReturn": 11.6, "desc": "글로벌 핵심 기술주와 혁신 성장 기업에 액티브하게 투자하는 대표 퇴직연금 펀드입니다. 리서치 기반 초과수익을 추구합니다.", "issuer": "미래에셋자산운용", "maturity": "", "rateType": "", "isNew": false}, {"id": "FND-002", "name": "미래에셋글로벌그로스증권자투자신탁1(주식)종류C-Pe", "category": "equity_fund", "isRiskAsset": true, "isMirae": true, "riskGrade": 2, "expectedReturn": 10.9, "desc": "전 세계 구조적 성장 산업의 선도 기업을 발굴해 장기 투자하는 글로벌 성장주 펀드입니다.", "issuer": "미래에셋자산운용", "maturity": "", "rateType": "", "isNew": false}, {"id": "FND-003", "name": "미래에셋미국배당프리미엄증권자투자신탁(주식)종류C-Pe", "category": "equity_fund", "isRiskAsset": true, "isMirae": true, "riskGrade": 2, "expectedReturn": 9.2, "desc": "미국 우량 배당주 투자와 커버드콜 전략을 결합해 안정적 인컴과 변동성 완화를 추구합니다.", "issuer": "미래에셋자산운용", "maturity": "", "rateType": "", "isNew": false}, {"id": "FND-004", "name": "미래에셋인도중소형포커스증권자투자신탁1(주식)종류C-Pe", "category": "equity_fund", "isRiskAsset": true, "isMirae": true, "riskGrade": 1, "expectedReturn": 11.4, "desc": "고성장 인도 내수·산업화 수혜 중소형 우량주에 선별 투자하는 신흥국 액티브 펀드입니다.", "issuer": "미래에셋자산운용", "maturity": "", "rateType": "", "isNew": false}, {"id": "FND-005", "name": "미래에셋차이나그로스증권자투자신탁1(주식)종류C-Pe", "category": "equity_fund", "isRiskAsset": true, "isMirae": true, "riskGrade": 1, "expectedReturn": 8.5, "desc": "중국 신경제·첨단제조·소비 업종 대표 기업에 투자하는 중국 액티브 주식형 펀드입니다.", "issuer": "미래에셋자산운용", "maturity": "", "rateType": "", "isNew": false}, {"id": "FND-006", "name": "미래에셋퇴직플랜글로벌다이나믹플러스증권자투자신탁1(채권혼합)종류C-P2e", "category": "hybrid_fund", "isRiskAsset": true, "isMirae": true, "riskGrade": 4, "expectedReturn": 5.4, "desc": "글로벌 우량 채권 중심 포트폴리오에 일부 글로벌 주식을 결합해 안정성과 추가 수익을 동시에 도모합니다.", "issuer": "미래에셋자산운용", "maturity": "", "rateType": "", "isNew": false}, {"id": "FND-007", "name": "미래에셋퇴직연금배당커버드콜액티브증권자투자신탁1(주식혼합)C-P2e", "category": "hybrid_fund", "isRiskAsset": true, "isMirae": true, "riskGrade": 3, "expectedReturn": 7.4, "desc": "국내 우량 배당주와 커버드콜 전략을 결합해 횡보 및 완만 상승장에서 방어력과 인컴을 확보합니다.", "issuer": "미래에셋자산운용", "maturity": "", "rateType": "", "isNew": false}, {"id": "FND-008", "name": "미래에셋퇴직연금성장유망중소형주증권자투자신탁1(주식)종류C-P2e", "category": "equity_fund", "isRiskAsset": true, "isMirae": true, "riskGrade": 2, "expectedReturn": 9.8, "desc": "국내 성장 잠재력이 높은 중소형 우량 기업을 선별해 중장기 초과수익을 추구합니다.", "issuer": "미래에셋자산운용", "maturity": "", "rateType": "", "isNew": false}, {"id": "FND-009", "name": "미래에셋퇴직연금가치주포커스증권자투자신탁1(주식)종류C-P2e", "category": "equity_fund", "isRiskAsset": true, "isMirae": true, "riskGrade": 2, "expectedReturn": 8.6, "desc": "내재가치 대비 저평가된 국내 우량 가치주에 장기 투자해 안정적인 자본 성장을 도모합니다.", "issuer": "미래에셋자산운용", "maturity": "", "rateType": "", "isNew": false}, {"id": "FND-010", "name": "미래에셋퇴직연금컨슈머증권자투자신탁1(주식)종류C-P2e", "category": "equity_fund", "isRiskAsset": true, "isMirae": true, "riskGrade": 2, "expectedReturn": 8.9, "desc": "글로벌 및 국내 소비재·브랜드 경쟁력 우수 기업에 집중 투자합니다.", "issuer": "미래에셋자산운용", "maturity": "", "rateType": "", "isNew": false}, {"id": "FND-011", "name": "미래에셋배당과인컴증권자투자신탁(채권혼합)종류C-Pe", "category": "hybrid_fund", "isRiskAsset": true, "isMirae": true, "riskGrade": 4, "expectedReturn": 5.6, "desc": "고배당주·리츠 등 인컴 자산과 우량 채권을 조합해 낮은 변동성으로 꾸준한 수익을 추구합니다.", "issuer": "미래에셋자산운용", "maturity": "", "rateType": "", "isNew": false}, {"id": "FND-012", "name": "미래에셋전략배분TDF2060혼합자산자투자신탁(주식혼합-재간접형)종류C-Pe", "category": "tdf_fund", "isRiskAsset": true, "isMirae": true, "riskGrade": 3, "expectedReturn": 8.2, "desc": "2060년 은퇴 목표 투자자를 위한 생애주기 펀드로, 초기 높은 글로벌 주식 비중을 통해 장기 자산 증식을 추구합니다.", "issuer": "미래에셋자산운용", "maturity": "", "rateType": "", "isNew": false}, {"id": "FND-013", "name": "미래에셋전략배분TDF2055혼합자산자투자신탁(주식혼합-재간접형)종류C-Pe", "category": "tdf_fund", "isRiskAsset": true, "isMirae": true, "riskGrade": 3, "expectedReturn": 8.0, "desc": "2055년 목표 은퇴 시점에 맞춰 글로벌 성장자산과 인컴·안전자산 비중을 자동 조절합니다.", "issuer": "미래에셋자산운용", "maturity": "", "rateType": "", "isNew": false}, {"id": "FND-014", "name": "미래에셋전략배분TDF2050혼합자산자투자신탁(주식혼합-재간접형)종류C-Pe", "category": "tdf_fund", "isRiskAsset": true, "isMirae": true, "riskGrade": 3, "expectedReturn": 7.9, "desc": "은퇴 시점까지 약 25년 이상 남은 가입자를 위해 성장자산 중심으로 글로벌 분산 배분하는 적격 TDF입니다.", "issuer": "미래에셋자산운용", "maturity": "", "rateType": "", "isNew": false}, {"id": "FND-015", "name": "미래에셋전략배분TDF2045혼합자산자투자신탁(주식혼합-재간접형)종류C-Pe", "category": "tdf_fund", "isRiskAsset": true, "isMirae": true, "riskGrade": 3, "expectedReturn": 7.8, "desc": "2045년 은퇴 목표에 맞춰 수익추구·인컴·보존 전략을 자동 리밸런싱하는 대표 적격 TDF입니다.", "issuer": "미래에셋자산운용", "maturity": "", "rateType": "", "isNew": false}, {"id": "FND-016", "name": "미래에셋전략배분TDF2040혼합자산자투자신탁(주식혼합-재간접형)종류C-Pe", "category": "tdf_fund", "isRiskAsset": true, "isMirae": true, "riskGrade": 3, "expectedReturn": 7.3, "desc": "2040년 은퇴를 목표로 주식과 안전자산 균형을 점진적으로 조정하는 생애주기형 펀드입니다.", "issuer": "미래에셋자산운용", "maturity": "", "rateType": "", "isNew": false}, {"id": "FND-017", "name": "미래에셋전략배분TDF2035혼합자산자투자신탁(주식혼합-재간접형)종류C-Pe", "category": "tdf_fund", "isRiskAsset": true, "isMirae": true, "riskGrade": 4, "expectedReturn": 6.6, "desc": "중기 은퇴 시점(2035년)에 맞춰 변동성 관리와 인컴 자산 비중을 확대하는 적격 TDF입니다.", "issuer": "미래에셋자산운용", "maturity": "", "rateType": "", "isNew": false}, {"id": "FND-018", "name": "미래에셋전략배분TDF2030혼합자산자투자신탁(주식혼합-재간접형)종류C-Pe", "category": "tdf_fund", "isRiskAsset": true, "isMirae": true, "riskGrade": 4, "expectedReturn": 5.9, "desc": "은퇴 시점이 가까운 가입자를 위해 원금 방어력과 안정적 현금흐름을 중시하는 적격 TDF입니다.", "issuer": "미래에셋자산운용", "maturity": "", "rateType": "", "isNew": false}, {"id": "FND-019", "name": "미래에셋평생소득TIF혼합자산자투자신탁(주식혼합-재간접형)종류C-Pe", "category": "tdf_fund", "isRiskAsset": true, "isMirae": true, "riskGrade": 4, "expectedReturn": 5.5, "desc": "은퇴 후 연금 인출기를 겨냥해 원금 보존과 정기적 인컴 확보에 초점을 맞춘 인컴형 펀드입니다.", "issuer": "미래에셋자산운용", "maturity": "", "rateType": "", "isNew": false}, {"id": "FND-020", "name": "미래에셋변액이머징마켓다이나믹증권자투자신탁(주식)C-Pe", "category": "equity_fund", "isRiskAsset": true, "isMirae": true, "riskGrade": 1, "expectedReturn": 8.7, "desc": "아시아·중남미 등 주요 신흥국 우량 주식에 분산 투자해 글로벌 성장 다변화를 도모합니다.", "issuer": "미래에셋자산운용", "maturity": "", "rateType": "", "isNew": false}, {"id": "FND-021", "name": "미래에셋글로벌헬스케어증권자투자신탁1(주식)종류C-Pe", "category": "equity_fund", "isRiskAsset": true, "isMirae": true, "riskGrade": 2, "expectedReturn": 9.4, "desc": "글로벌 제약·바이오·의료기기 선도 기업에 투자해 고령화 및 의료 혁신 성장을 추구합니다.", "issuer": "미래에셋자산운용", "maturity": "", "rateType": "", "isNew": false}, {"id": "FND-022", "name": "미래에셋G2이노베이터증권자투자신탁(주식)종류C-Pe", "category": "equity_fund", "isRiskAsset": true, "isMirae": true, "riskGrade": 1, "expectedReturn": 11.2, "desc": "미국과 중국을 대표하는 혁신 기술·플랫폼 기업에 선별 투자하는 테마형 주식 펀드입니다.", "issuer": "미래에셋자산운용", "maturity": "", "rateType": "", "isNew": false}, {"id": "FND-023", "name": "한국투자TDF알아서ETF포커스2060증권자투자신탁(주식혼합-재간접형)(C-Re)", "category": "tdf_fund", "isRiskAsset": true, "isMirae": false, "riskGrade": 3, "expectedReturn": 8.1, "desc": "저보수 글로벌 ETF를 활용해 2060년 은퇴 시점까지 자산배분을 자동 조절하는 적격 TDF입니다.", "issuer": "한국투자신탁운용", "maturity": "", "rateType": "", "isNew": false}, {"id": "FND-024", "name": "한국투자TDF알아서ETF포커스2050증권자투자신탁(주식혼합-재간접형)(C-Re)", "category": "tdf_fund", "isRiskAsset": true, "isMirae": false, "riskGrade": 3, "expectedReturn": 7.8, "desc": "글로벌 주식·채권 ETF 조합으로 비용 효율성과 장기 복리 효과를 추구하는 적격 TDF입니다.", "issuer": "한국투자신탁운용", "maturity": "", "rateType": "", "isNew": false}, {"id": "FND-025", "name": "한국투자TDF알아서ETF포커스2040증권자투자신탁(주식혼합-재간접형)(C-Re)", "category": "tdf_fund", "isRiskAsset": true, "isMirae": false, "riskGrade": 3, "expectedReturn": 7.2, "desc": "2040년 은퇴 목표에 맞춰 환노출 글로벌 주식 ETF와 국내외 안전자산을 배분합니다.", "issuer": "한국투자신탁운용", "maturity": "", "rateType": "", "isNew": false}, {"id": "FND-026", "name": "한국투자TDF알아서ETF포커스2035증권자투자신탁(주식혼합-재간접형)(C-Re)", "category": "tdf_fund", "isRiskAsset": true, "isMirae": false, "riskGrade": 4, "expectedReturn": 6.5, "desc": "중기 은퇴 준비자를 위해 변동성을 낮추면서 글로벌 시장 수익에 참여하는 적격 TDF입니다.", "issuer": "한국투자신탁운용", "maturity": "", "rateType": "", "isNew": false}, {"id": "FND-027", "name": "한국투자다시성장코리아증권자투자신탁1(주식)(C-Re)", "category": "equity_fund", "isRiskAsset": true, "isMirae": false, "riskGrade": 2, "expectedReturn": 9.6, "desc": "기업가치 제고 및 경쟁력 회복이 기대되는 국내 핵심 우량주에 집중 투자하는 주식형 펀드입니다.", "issuer": "한국투자신탁운용", "maturity": "", "rateType": "", "isNew": false}, {"id": "FND-028", "name": "한국투자글로벌AI&반도체TOP10증권자투자신탁(주식)(C-Re)", "category": "equity_fund", "isRiskAsset": true, "isMirae": false, "riskGrade": 1, "expectedReturn": 13.1, "desc": "글로벌 AI 및 반도체 주도 기업 10여 곳에 압축 투자하는 성장형 펀드입니다.", "issuer": "한국투자신탁운용", "maturity": "", "rateType": "", "isNew": false}, {"id": "FND-029", "name": "삼성한국형TDF2055증권투자신탁H[주식혼합-재간접형]_Cpe", "category": "tdf_fund", "isRiskAsset": true, "isMirae": false, "riskGrade": 3, "expectedReturn": 7.8, "desc": "글로벌 생애주기 배분 노하우를 적용해 2055년 은퇴 시점까지 자동 리밸런싱하는 적격 TDF입니다.", "issuer": "삼성자산운용", "maturity": "", "rateType": "", "isNew": false}, {"id": "FND-030", "name": "삼성한국형TDF2045증권투자신탁H[주식혼합-재간접형]_Cpe", "category": "tdf_fund", "isRiskAsset": true, "isMirae": false, "riskGrade": 3, "expectedReturn": 7.5, "desc": "미국·유럽·신흥국 주식과 글로벌 채권을 생애주기에 맞춰 조절하는 대표 적격 TDF입니다.", "issuer": "삼성자산운용", "maturity": "", "rateType": "", "isNew": false}, {"id": "FND-031", "name": "삼성한국형TDF2035증권투자신탁H[주식혼합-재간접형]_Cpe", "category": "tdf_fund", "isRiskAsset": true, "isMirae": false, "riskGrade": 4, "expectedReturn": 6.4, "desc": "2035년 목표 은퇴자를 위해 안전자산 비중을 점진적으로 높이는 생애주기 펀드입니다.", "issuer": "삼성자산운용", "maturity": "", "rateType": "", "isNew": false}, {"id": "FND-032", "name": "삼성글로벌반도체증권자투자신탁H[주식]_Cpe(퇴직)", "category": "equity_fund", "isRiskAsset": true, "isMirae": false, "riskGrade": 1, "expectedReturn": 13.4, "desc": "미국·한국·대만·유럽의 핵심 반도체 기업에 환헤지 구조로 투자하는 섹터 펀드입니다.", "issuer": "삼성자산운용", "maturity": "", "rateType": "", "isNew": false}, {"id": "FND-033", "name": "삼성퇴직연금삼성그룹주40증권투자신탁1[채권혼합]Ce", "category": "hybrid_fund", "isRiskAsset": true, "isMirae": false, "riskGrade": 4, "expectedReturn": 5.8, "desc": "삼성그룹 핵심 우량주 40% 이내와 채권을 결합해 안정성과 성장성을 균형 있게 추구합니다.", "issuer": "삼성자산운용", "maturity": "", "rateType": "", "isNew": false}, {"id": "FND-034", "name": "KB온국민TDF2055증권투자신탁(주식혼합-재간접형)(운용)C-퇴직e", "category": "tdf_fund", "isRiskAsset": true, "isMirae": false, "riskGrade": 3, "expectedReturn": 7.9, "desc": "패시브·인덱스 기반 글로벌 자산을 활용해 낮은 보수로 장기 복리를 추구하는 적격 TDF입니다.", "issuer": "KB자산운용", "maturity": "", "rateType": "", "isNew": false}, {"id": "FND-035", "name": "KB온국민TDF2045증권투자신탁(주식혼합-재간접형)(운용)C-퇴직e", "category": "tdf_fund", "isRiskAsset": true, "isMirae": false, "riskGrade": 3, "expectedReturn": 7.5, "desc": "2045년 은퇴 목표에 맞춰 글로벌 주식과 채권 비중을 체계적으로 조정하는 적격 TDF입니다.", "issuer": "KB자산운용", "maturity": "", "rateType": "", "isNew": false}, {"id": "FND-036", "name": "KB온국민TDF2035증권투자신탁(주식혼합-재간접형)(운용)C-퇴직e", "category": "tdf_fund", "isRiskAsset": true, "isMirae": false, "riskGrade": 4, "expectedReturn": 6.4, "desc": "은퇴 시점이 다가올수록 변동성을 낮추는 보수적 글라이드패스 기반 적격 TDF입니다.", "issuer": "KB자산운용", "maturity": "", "rateType": "", "isNew": false}, {"id": "FND-037", "name": "KB스타코리아밸류업인덱스증권자투자신탁(주식)C-퇴직e", "category": "equity_fund", "isRiskAsset": true, "isMirae": false, "riskGrade": 2, "expectedReturn": 8.7, "desc": "주주환원 및 자본효율성이 우수한 국내 밸류업 지수 구성 종목을 추종하는 인덱스 펀드입니다.", "issuer": "KB자산운용", "maturity": "", "rateType": "", "isNew": false}, {"id": "FND-038", "name": "신한마음편한TDF2050증권투자신탁[주식혼합-재간접형](종류C-re)", "category": "tdf_fund", "isRiskAsset": true, "isMirae": false, "riskGrade": 3, "expectedReturn": 7.7, "desc": "글로벌 자산배분과 탄력적 환율 전략을 결합해 2050년 은퇴 자산을 운용하는 적격 TDF입니다.", "issuer": "신한자산운용", "maturity": "", "rateType": "", "isNew": false}, {"id": "FND-039", "name": "신한빠른대응적격TDF2060증권자투자신탁[주식혼합-재간접형](C-re)", "category": "tdf_fund", "isRiskAsset": true, "isMirae": false, "riskGrade": 2, "expectedReturn": 8.1, "desc": "시장 국면 변화에 능동적으로 대응하는 전술적 자산배분 기반 장기 적격 TDF입니다.", "issuer": "신한자산운용", "maturity": "", "rateType": "", "isNew": false}, {"id": "FND-040", "name": "신한스노우볼인컴증권투자신탁[채권혼합](종류C-re)", "category": "hybrid_fund", "isRiskAsset": true, "isMirae": false, "riskGrade": 4, "expectedReturn": 5.5, "desc": "배당주와 우량 채권을 조합해 변동성을 억제하면서 꾸준한 복리 수익을 추구합니다.", "issuer": "신한자산운용", "maturity": "", "rateType": "", "isNew": false}, {"id": "FND-041", "name": "신한삼성전자알파증권자투자신탁1[채권혼합](종류C-re)", "category": "hybrid_fund", "isRiskAsset": true, "isMirae": false, "riskGrade": 4, "expectedReturn": 5.7, "desc": "삼성전자 및 핵심 우량주 일부와 채권을 결합해 안정적인 초과수익을 노리는 채권혼합형 펀드입니다.", "issuer": "신한자산운용", "maturity": "", "rateType": "", "isNew": false}, {"id": "FND-042", "name": "마이다스기본적격TDF2060혼합자산자투자신탁C-Pe2", "category": "tdf_fund", "isRiskAsset": true, "isMirae": false, "riskGrade": 3, "expectedReturn": 8.0, "desc": "낮은 보수와 체계적 글로벌 분산 투자를 적용한 2060 빈티지 적격 TDF입니다.", "issuer": "마이다스에셋자산운용", "maturity": "", "rateType": "", "isNew": false}, {"id": "FND-043", "name": "마이다스기본적격TDF2050혼합자산자투자신탁C-Pe2", "category": "tdf_fund", "isRiskAsset": true, "isMirae": false, "riskGrade": 3, "expectedReturn": 7.6, "desc": "장기 은퇴 자산 형성을 위해 글로벌 주식·인컴 자산을 균형 배분하는 적격 TDF입니다.", "issuer": "마이다스에셋자산운용", "maturity": "", "rateType": "", "isNew": false}, {"id": "FND-044", "name": "마이다스기본적격TDF2040혼합자산자투자신탁C-Pe2", "category": "tdf_fund", "isRiskAsset": true, "isMirae": false, "riskGrade": 3, "expectedReturn": 6.9, "desc": "2040년 은퇴 목표에 맞춰 성장과 안정의 균형을 유지하는 적격 TDF입니다.", "issuer": "마이다스에셋자산운용", "maturity": "", "rateType": "", "isNew": false}, {"id": "FND-045", "name": "NH-Amundi필승코리아증권투자신탁[주식]ClassC-P2e", "category": "equity_fund", "isRiskAsset": true, "isMirae": false, "riskGrade": 1, "expectedReturn": 9.9, "desc": "글로벌 경쟁력을 갖춘 국내 소재·부품·장비 및 핵심 기술 기업에 집중 투자하는 주식형 펀드입니다.", "issuer": "NH-Amundi자산운용", "maturity": "", "rateType": "", "isNew": false}, {"id": "FND-046", "name": "NH-Amundi하나로TDF2045증권투자신탁[주식혼합-재간접형]ClassC-P2e", "category": "tdf_fund", "isRiskAsset": true, "isMirae": false, "riskGrade": 3, "expectedReturn": 7.5, "desc": "글로벌 자산운용 노하우를 접목해 2045년 은퇴 시점까지 리스크를 관리하는 적격 TDF입니다.", "issuer": "NH-Amundi자산운용", "maturity": "", "rateType": "", "isNew": false}, {"id": "FND-047", "name": "하나IT코리아증권자투자신탁1[주식]ClassC-P2E", "category": "equity_fund", "isRiskAsset": true, "isMirae": false, "riskGrade": 1, "expectedReturn": 10.5, "desc": "국내 IT·반도체·디스플레이 등 기술 주도 섹터에 집중 투자하는 액티브 펀드입니다.", "issuer": "하나자산운용", "maturity": "", "rateType": "", "isNew": false}, {"id": "FND-048", "name": "하나파이팅코리아증권투자신탁[주식]ClassC-P2E", "category": "equity_fund", "isRiskAsset": true, "isMirae": false, "riskGrade": 1, "expectedReturn": 9.5, "desc": "국내 대표 수출주 및 성장 우량주를 선별해 시장 대비 초과성과를 추구합니다.", "issuer": "하나자산운용", "maturity": "", "rateType": "", "isNew": false}, {"id": "FND-049", "name": "우리삼성그룹증권자투자신탁1(주식)ClassC-Pe", "category": "equity_fund", "isRiskAsset": true, "isMirae": false, "riskGrade": 1, "expectedReturn": 9.3, "desc": "삼성그룹 내 핵심 성장 계열사에 집중 투자해 그룹 경쟁력 상승의 수혜를 추구합니다.", "issuer": "우리자산운용", "maturity": "", "rateType": "", "isNew": false}, {"id": "FND-050", "name": "한화LifeplusTDF2045증권자투자신탁(혼합-재간접형)C-P2e", "category": "tdf_fund", "isRiskAsset": true, "isMirae": false, "riskGrade": 3, "expectedReturn": 7.4, "desc": "글로벌 멀티에셋 전략을 활용해 은퇴 시점까지 안정적인 자산 성장을 추구하는 적격 TDF입니다.", "issuer": "한화자산운용", "maturity": "", "rateType": "", "isNew": false}, {"id": "FND-051", "name": "키움키워드림TDF2045증권투자신탁[혼합-재간접형]C-P2e", "category": "tdf_fund", "isRiskAsset": true, "isMirae": false, "riskGrade": 3, "expectedReturn": 7.5, "desc": "전 세계 주요 ETF를 활용해 투명하고 효율적으로 생애주기 배분을 실행하는 적격 TDF입니다.", "issuer": "키움투자자산운용", "maturity": "", "rateType": "", "isNew": false}, {"id": "FND-052", "name": "IBK플레인바닐라EMP증권투자신탁[혼합-재간접형]C-P2e", "category": "hybrid_fund", "isRiskAsset": true, "isMirae": false, "riskGrade": 3, "expectedReturn": 7.1, "desc": "글로벌 ETF를 활용해 주식·인컴·대체자산에 탄력적으로 분산 투자하는 EMP 펀드입니다.", "issuer": "IBK자산운용", "maturity": "", "rateType": "", "isNew": false}, {"id": "FND-053", "name": "신영마라톤증권자투자신탁(주식)C-Pe", "category": "equity_fund", "isRiskAsset": true, "isMirae": false, "riskGrade": 2, "expectedReturn": 8.8, "desc": "철저한 기업가치 분석을 통해 저평가 우량주를 장기 보유하는 국내 대표 가치투자 펀드입니다.", "issuer": "신영자산운용", "maturity": "", "rateType": "", "isNew": false}, {"id": "FND-054", "name": "베어링고배당증권투자신탁(주식)ClassC-Pe", "category": "equity_fund", "isRiskAsset": true, "isMirae": false, "riskGrade": 2, "expectedReturn": 8.7, "desc": "배당 매력이 높고 현금흐름이 탄탄한 국내 우량주에 투자하는 대표 배당주 펀드입니다.", "issuer": "베어링자산운용", "maturity": "", "rateType": "", "isNew": false}, {"id": "FND-055", "name": "피델리티글로벌배당인컴증권자투자신탁(주식-재간접형)CP-e", "category": "equity_fund", "isRiskAsset": true, "isMirae": false, "riskGrade": 2, "expectedReturn": 8.6, "desc": "전 세계 우량 배당 기업에 분산 투자해 안정적 인컴과 하방 경직성을 추구합니다.", "issuer": "피델리티자산운용", "maturity": "", "rateType": "", "isNew": false}, {"id": "BND-001", "name": "장외채권 국고채권 01500-5003(20-2)", "category": "otc_bond", "isRiskAsset": false, "isMirae": true, "riskGrade": 6, "expectedReturn": 4.98, "desc": "대한민국 정부 발행 장기 국고채입니다. 만기 보유 시 높은 신용안정성과 확정 금리 매력을 제공합니다.", "issuer": "대한민국 정부", "maturity": "2050-03-10", "rateType": "treasury_long", "isNew": false}, {"id": "BND-002", "name": "장외채권 국고채권 01875-5103(21-2)", "category": "otc_bond", "isRiskAsset": false, "isMirae": true, "riskGrade": 6, "expectedReturn": 4.84, "desc": "대한민국 정부 발행 초장기 국고채입니다. 장기 연금 자산의 금리 고정 수단으로 활용됩니다.", "issuer": "대한민국 정부", "maturity": "2051-03-10", "rateType": "treasury_long", "isNew": false}, {"id": "BND-003", "name": "장외채권 국고채권 02000-4603(16-1)", "category": "otc_bond", "isRiskAsset": false, "isMirae": true, "riskGrade": 6, "expectedReturn": 4.63, "desc": "잔존만기 약 20년 내외의 국고채 장외채권으로 안정적인 이자 수익과 높은 신용도를 보유합니다.", "issuer": "대한민국 정부", "maturity": "2046-03-10", "rateType": "treasury_long", "isNew": false}, {"id": "BND-004", "name": "장외채권 국고채권 01500-4009(20-7)", "category": "otc_bond", "isRiskAsset": false, "isMirae": true, "riskGrade": 6, "expectedReturn": 4.52, "desc": "중장기 국고채 장외채권으로 원금 안전성과 예측 가능한 이자 현금흐름을 제공합니다.", "issuer": "대한민국 정부", "maturity": "2040-09-10", "rateType": "treasury_10y", "isNew": false}, {"id": "BND-005", "name": "장외채권 국고채권 01125-3909(19-6)", "category": "otc_bond", "isRiskAsset": false, "isMirae": true, "riskGrade": 6, "expectedReturn": 4.5, "desc": "대한민국 정부 발행 중장기 국고채로 퇴직연금 안전자산 한도 내 핵심 채권으로 활용됩니다.", "issuer": "대한민국 정부", "maturity": "2039-09-10", "rateType": "treasury_10y", "isNew": false}, {"id": "BND-006", "name": "장외채권 국고채권 03250-3406(24-5)", "category": "otc_bond", "isRiskAsset": false, "isMirae": true, "riskGrade": 6, "expectedReturn": 3.85, "desc": "잔존만기 7~8년 수준의 국고채 장외채권으로 표면금리와 유동성이 양호합니다.", "issuer": "대한민국 정부", "maturity": "2034-06-10", "rateType": "treasury_5y", "isNew": false}, {"id": "BND-007", "name": "장외채권 국고채권 03125-2909(24-7)", "category": "otc_bond", "isRiskAsset": false, "isMirae": true, "riskGrade": 6, "expectedReturn": 3.45, "desc": "잔존만기 약 3년 내외의 중기 국고채로 금리 변동 민감도를 낮추며 안정적 이자를 확보합니다.", "issuer": "대한민국 정부", "maturity": "2029-09-10", "rateType": "treasury_3y", "isNew": false}, {"id": "BND-008", "name": "장외채권 국고채권 03000-2806(23-4)", "category": "otc_bond", "isRiskAsset": false, "isMirae": true, "riskGrade": 6, "expectedReturn": 3.35, "desc": "단중기 국고채 장외채권으로 만기 상환 확실성과 짧은 듀레이션을 제공합니다.", "issuer": "대한민국 정부", "maturity": "2028-06-10", "rateType": "treasury_3y", "isNew": false}, {"id": "BND-009", "name": "장외채권 통안증권 03200-2804(26-04)", "category": "otc_bond", "isRiskAsset": false, "isMirae": true, "riskGrade": 6, "expectedReturn": 3.32, "desc": "한국은행이 발행하는 통화안정증권으로 국고채에 준하는 최상위 신용안정성을 갖추었습니다.", "issuer": "한국은행", "maturity": "2028-04-02", "rateType": "msb_2y", "isNew": false}, {"id": "BND-010", "name": "장외채권 한국전력공사채권 1420(AAA)", "category": "otc_bond", "isRiskAsset": false, "isMirae": true, "riskGrade": 6, "expectedReturn": 3.68, "desc": "AAA 등급 공기업 특수채로 국고채 대비 추가 금리 매력을 제공하는 우량 장외채권입니다.", "issuer": "한국전력공사", "maturity": "2029-05-15", "rateType": "special_aaa", "isNew": false}, {"id": "BND-011", "name": "장외채권 한국도로공사채권 885(AAA)", "category": "otc_bond", "isRiskAsset": false, "isMirae": true, "riskGrade": 6, "expectedReturn": 3.65, "desc": "AAA 등급 국가 기간망 공기업 채권으로 높은 신용도와 안정적 이자 지급을 제공합니다.", "issuer": "한국도로공사", "maturity": "2029-03-20", "rateType": "special_aaa", "isNew": false}, {"id": "BND-012", "name": "장외채권 한국주택금융공사채권 2029-04(AAA)", "category": "otc_bond", "isRiskAsset": false, "isMirae": true, "riskGrade": 6, "expectedReturn": 3.62, "desc": "AAA 등급 공공기관 특수채로 안전자산 포트폴리오의 분산 효과를 높여줍니다.", "issuer": "한국주택금융공사", "maturity": "2029-04-18", "rateType": "special_aaa", "isNew": false}, {"id": "BND-013", "name": "장외채권 신한은행 29-05-이표(AAA)", "category": "otc_bond", "isRiskAsset": false, "isMirae": true, "riskGrade": 6, "expectedReturn": 3.58, "desc": "AAA 등급 시중은행 금융채로 안정적인 신용등급과 정기 이자 수익을 제공합니다.", "issuer": "신한은행", "maturity": "2029-05-10", "rateType": "bank_aaa", "isNew": false}, {"id": "BND-014", "name": "장외채권 하나은행 29-03-이표(AAA)", "category": "otc_bond", "isRiskAsset": false, "isMirae": true, "riskGrade": 6, "expectedReturn": 3.56, "desc": "AAA 등급 시중은행 선순위 금융채로 원리금 상환 안정성이 높습니다.", "issuer": "하나은행", "maturity": "2029-03-14", "rateType": "bank_aaa", "isNew": false}, {"id": "BND-015", "name": "장외채권 현대카드 912-2(AA+)", "category": "otc_bond", "isRiskAsset": false, "isMirae": true, "riskGrade": 5, "expectedReturn": 3.92, "desc": "AA+ 등급 우량 여전채로 은행채 대비 높은 금리 스프레드를 확보할 수 있습니다.", "issuer": "현대카드", "maturity": "2028-11-20", "rateType": "corp_aa", "isNew": false}, {"id": "BND-016", "name": "장외채권 삼성카드 2750(AA+)", "category": "otc_bond", "isRiskAsset": false, "isMirae": true, "riskGrade": 5, "expectedReturn": 3.88, "desc": "AA+ 등급 카드사 선순위 채권으로 우량 신용도와 양호한 수익률을 겸비했습니다.", "issuer": "삼성카드", "maturity": "2028-09-12", "rateType": "corp_aa", "isNew": false}, {"id": "BND-017", "name": "장외채권 메리츠캐피탈 296-5(A+)", "category": "otc_bond", "isRiskAsset": false, "isMirae": false, "riskGrade": 4, "expectedReturn": 4.62, "desc": "A+ 등급 여전채 장외채권으로 국고채 대비 높은 확정 수익률을 추구할 수 있습니다.", "issuer": "메리츠캐피탈", "maturity": "2028-07-13", "rateType": "corp_a", "isNew": false}, {"id": "BND-018", "name": "장외채권 메리츠캐피탈 304-1(A+)", "category": "otc_bond", "isRiskAsset": false, "isMirae": false, "riskGrade": 4, "expectedReturn": 4.59, "desc": "A+ 등급 여전채 장외채권으로 만기 분산 및 이자 수익 강화에 적합합니다.", "issuer": "메리츠캐피탈", "maturity": "2028-07-25", "rateType": "corp_a", "isNew": false}, {"id": "BND-019", "name": "장외채권 현대차증권 158-2(AA-)", "category": "otc_bond", "isRiskAsset": false, "isMirae": true, "riskGrade": 5, "expectedReturn": 4.12, "desc": "AA- 등급 증권사 선순위 채권으로 안정적인 투자적격 신용등급과 금리를 제공합니다.", "issuer": "현대차증권", "maturity": "2028-06-18", "rateType": "corp_aa", "isNew": false}, {"id": "BND-020", "name": "장외채권 SK에코플랜트 186-2(A-)", "category": "otc_bond", "isRiskAsset": false, "isMirae": false, "riskGrade": 4, "expectedReturn": 4.77, "desc": "A- 등급 투자적격 회사채로 안전자산 내 수익률 제고 목적에 활용되는 장외채권입니다.", "issuer": "SK에코플랜트", "maturity": "2028-01-30", "rateType": "corp_a", "isNew": false}, {"id": "DEP-001", "name": "정기예금 한국증권금융 1년물(AAA)", "category": "deposit", "isRiskAsset": false, "isMirae": true, "riskGrade": 6, "expectedReturn": 3.95, "desc": "AAA 등급 기관의 원리금보장형 정기예금입니다. 퇴직연금 예금자보호 한도 내 최상위 안정성을 제공합니다.", "issuer": "한국증권금융", "maturity": "1년", "rateType": "dep_bank_1y", "isNew": false}, {"id": "DEP-002", "name": "정기예금 한국증권금융 2년물(AAA)", "category": "deposit", "isRiskAsset": false, "isMirae": true, "riskGrade": 6, "expectedReturn": 3.75, "desc": "AAA 등급 기관의 2년 만기 원리금보장형 정기예금으로 중기 금리 고정에 적합합니다.", "issuer": "한국증권금융", "maturity": "2년", "rateType": "dep_bank_2y", "isNew": false}, {"id": "DEP-003", "name": "정기예금 광주은행 1년물(AA+)", "category": "deposit", "isRiskAsset": false, "isMirae": true, "riskGrade": 6, "expectedReturn": 3.96, "desc": "AA+ 등급 지방은행 원리금보장형 정기예금으로 시중은행권 상위권 확정 금리를 제공합니다.", "issuer": "광주은행", "maturity": "1년", "rateType": "dep_bank_1y", "isNew": false}, {"id": "DEP-004", "name": "정기예금 경남은행 1년물(AA+)", "category": "deposit", "isRiskAsset": false, "isMirae": false, "riskGrade": 6, "expectedReturn": 3.95, "desc": "AA+ 등급 은행 원리금보장형 정기예금으로 만기 보유 시 약정 이자가 확정 지급됩니다.", "issuer": "경남은행", "maturity": "1년", "rateType": "dep_bank_1y", "isNew": false}, {"id": "DEP-005", "name": "정기예금 경남은행 3년물(AA+)", "category": "deposit", "isRiskAsset": false, "isMirae": false, "riskGrade": 6, "expectedReturn": 3.8, "desc": "AA+ 등급 은행 3년 만기 정기예금으로 장기 금리 하락기에 방어력을 제공합니다.", "issuer": "경남은행", "maturity": "3년", "rateType": "dep_bank_3y", "isNew": false}, {"id": "DEP-006", "name": "정기예금 전북은행 1년물(AA+)", "category": "deposit", "isRiskAsset": false, "isMirae": false, "riskGrade": 6, "expectedReturn": 3.91, "desc": "AA+ 등급 은행 원리금보장형 정기예금으로 판매회사별 합산 1억원 예금자보호 대상입니다.", "issuer": "전북은행", "maturity": "1년", "rateType": "dep_bank_1y", "isNew": false}, {"id": "DEP-007", "name": "정기예금 하나은행 1년물(AAA)", "category": "deposit", "isRiskAsset": false, "isMirae": false, "riskGrade": 6, "expectedReturn": 3.65, "desc": "AAA 등급 대형 시중은행 원리금보장형 정기예금으로 높은 기관 신용도를 갖추었습니다.", "issuer": "하나은행", "maturity": "1년", "rateType": "dep_bank_1y", "isNew": false}, {"id": "DEP-008", "name": "정기예금 신한은행 1년물(AAA)", "category": "deposit", "isRiskAsset": false, "isMirae": false, "riskGrade": 6, "expectedReturn": 3.63, "desc": "AAA 등급 대형 시중은행 원리금보장형 정기예금으로 안정적인 원금 보존을 추구합니다.", "issuer": "신한은행", "maturity": "1년", "rateType": "dep_bank_1y", "isNew": false}, {"id": "DEP-009", "name": "정기예금 우리은행 1년물(AAA)", "category": "deposit", "isRiskAsset": false, "isMirae": false, "riskGrade": 6, "expectedReturn": 3.62, "desc": "AAA 등급 대형 시중은행 원리금보장형 정기예금입니다.", "issuer": "우리은행", "maturity": "1년", "rateType": "dep_bank_1y", "isNew": false}, {"id": "DEP-010", "name": "정기예금 부산은행 1년물(AAA)", "category": "deposit", "isRiskAsset": false, "isMirae": false, "riskGrade": 6, "expectedReturn": 3.3, "desc": "AAA 등급 은행 원리금보장형 정기예금입니다.", "issuer": "부산은행", "maturity": "1년", "rateType": "dep_bank_1y", "isNew": false}, {"id": "DEP-011", "name": "정기예금 푸른저축은행 1년물(BBB+)", "category": "deposit", "isRiskAsset": false, "isMirae": false, "riskGrade": 6, "expectedReturn": 4.2, "desc": "BBB+ 등급 저축은행 원리금보장형 정기예금으로 시중은행 대비 높은 금리를 제공합니다(1억원 한도 관리).", "issuer": "푸른저축은행", "maturity": "1년", "rateType": "dep_sb_1y", "isNew": false}, {"id": "DEP-012", "name": "정기예금 OK저축은행 1년물(BBB0)", "category": "deposit", "isRiskAsset": false, "isMirae": false, "riskGrade": 6, "expectedReturn": 4.16, "desc": "BBB0 등급 저축은행 원리금보장형 정기예금으로 안전자산 금리 제고에 활용됩니다.", "issuer": "OK저축은행", "maturity": "1년", "rateType": "dep_sb_1y", "isNew": false}, {"id": "DEP-013", "name": "정기예금 한화저축은행 1년물(A-)", "category": "deposit", "isRiskAsset": false, "isMirae": false, "riskGrade": 6, "expectedReturn": 4.15, "desc": "A- 등급 저축은행 원리금보장형 정기예금으로 양호한 신용등급과 금리 경쟁력을 겸비했습니다.", "issuer": "한화저축은행", "maturity": "1년", "rateType": "dep_sb_1y", "isNew": false}, {"id": "DEP-014", "name": "정기예금 애큐온저축은행 1년물(BBB0)", "category": "deposit", "isRiskAsset": false, "isMirae": false, "riskGrade": 6, "expectedReturn": 4.13, "desc": "BBB0 등급 저축은행 원리금보장형 정기예금입니다.", "issuer": "애큐온저축은행", "maturity": "1년", "rateType": "dep_sb_1y", "isNew": false}, {"id": "DEP-015", "name": "정기예금 대신저축은행 1년물(A-)", "category": "deposit", "isRiskAsset": false, "isMirae": false, "riskGrade": 6, "expectedReturn": 4.11, "desc": "A- 등급 저축은행 원리금보장형 정기예금으로 만기 시 원금과 약정 이자를 지급합니다.", "issuer": "대신저축은행", "maturity": "1년", "rateType": "dep_sb_1y", "isNew": false}]};
+
+    const PROFILE_MAX_RISK = {
+      "성장형": 1,
+      "성장추구형": 2,
+      "위험중립형": 3,
+      "안정추구형": 4,
+      "안정형": 5
+    };
+
+    const RISK_LABEL = {
+      1: "1등급(매우높은위험)",
+      2: "2등급(높은위험)",
+      3: "3등급(다소높은위험)",
+      4: "4등급(보통위험)",
+      5: "5등급(낮은위험)",
+      6: "6등급(매우낮은위험)"
+    };
+
+    const CAT_LABEL = {
+      "equity_etf": "ETF",
+      "equity_fund": "주식형펀드",
+      "hybrid_fund": "혼합형펀드",
+      "tdf_fund": "적격TDF",
+      "otc_bond": "장외채권",
+      "deposit": "정기예금"
+    };
+
+    let currentPool = EMBEDDED_POOL;
+
+    async function reloadExternalPool() {
+      try {
+        const res = await fetch("./pool_data.json?t=" + Date.now());
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        const data = await res.json();
+        if (data && Array.isArray(data.items) && data.items.length > 0) {
+          currentPool = data;
+          document.getElementById("poolSourceStatus").textContent =
+            `데이터 소스: pool_data.json (${data.items.length}종 · ${data.asOfDate})`;
+          renderProposal();
+        }
+      } catch (e) {
+        document.getElementById("poolSourceStatus").textContent =
+          `데이터 소스: 내장 Pool (${currentPool.items.length}종 · ${currentPool.asOfDate})`;
+      }
+    }
+
+    function formatKRW(num) {
+      return Math.round(num || 0).toLocaleString("ko-KR") + "원";
+    }
+
+    function calcContributionPerPeriod(salary, cycle) {
+      const annualTotal = (salary || 0) / 12;
+      if (cycle === "none") return { perPayment: 0, paymentsPerYear: 0, annualTotal: 0, label: "없음" };
+      if (cycle === "monthly") return { perPayment: annualTotal / 12, paymentsPerYear: 12, annualTotal, label: "월납" };
+      if (cycle === "quarterly") return { perPayment: annualTotal / 4, paymentsPerYear: 4, annualTotal, label: "분기납" };
+      return { perPayment: annualTotal, paymentsPerYear: 1, annualTotal, label: "연납" };
+    }
+
+    function projectFutureValue(initial, perPayment, paymentsPerYear, years, annualRatePct) {
+      const r = (annualRatePct || 0) / 100;
+      const n = Math.max(1, Math.min(40, parseInt(years || 1, 10)));
+      if (paymentsPerYear === 0 || r === 0) {
+        return initial * Math.pow(1 + r, n) + perPayment * paymentsPerYear * n;
+      }
+      const ratePerPeriod = r / paymentsPerYear;
+      const totalPeriods = paymentsPerYear * n;
+      const fvInitial = initial * Math.pow(1 + r, n);
+      const fvPayments = perPayment * ((Math.pow(1 + ratePerPeriod, totalPeriods) - 1) / ratePerPeriod);
+      return fvInitial + fvPayments;
+    }
+
+    function buildPortfolio(profile, applyProfile, targetReturn, style) {
+      const maxAllowedRisk = applyProfile ? PROFILE_MAX_RISK[profile] : 1;
+
+      const eligible = currentPool.items.filter(item =>
+        item.riskGrade >= maxAllowedRisk &&
+        item.category !== "bond_fund" &&
+        item.category !== "bond_etf"
+      );
+
+      const styleScore = (item) => {
+        if (style === "tdf" && item.category === "tdf_fund") return 20;
+        if (style === "income" && (item.name.includes("배당") || item.name.includes("커버드콜") || item.name.includes("인컴"))) return 18;
+        if (style === "growth" && (item.name.includes("나스닥") || item.name.includes("반도체") || item.name.includes("AI") || item.name.includes("테크"))) return 18;
+        if (style === "balanced" && (item.name.includes("S&P500") || item.name.includes("배당") || item.category === "tdf_fund")) return 15;
+        return 0;
+      };
+
+      const sortRisk = (a, b) => {
+        if (a.isMirae !== b.isMirae) return a.isMirae ? -1 : 1;
+        const sa = styleScore(a), sb = styleScore(b);
+        if (sa !== sb) return sb - sa;
+        return b.expectedReturn - a.expectedReturn;
+      };
+
+      const sortSafe = (a, b) => {
+        if (a.isMirae !== b.isMirae) return a.isMirae ? -1 : 1;
+        return b.expectedReturn - a.expectedReturn;
+      };
+
+      const riskAssets = eligible.filter(i => i.isRiskAsset).sort(sortRisk);
+      const safeAssets = eligible.filter(i => !i.isRiskAsset).sort(sortSafe);
+
+      const maxRiskWeight = riskAssets.length > 0 ? 70 : 0;
+
+      const topRiskByReturn = [...riskAssets].sort((a, b) => b.expectedReturn - a.expectedReturn);
+      const topSafeByReturn = [...safeAssets].sort((a, b) => b.expectedReturn - a.expectedReturn);
+
+      const maxAchievableReturn = (() => {
+        const rWeight = maxRiskWeight / 100;
+        const sWeight = 1 - rWeight;
+        const rExp = topRiskByReturn[0] ? topRiskByReturn[0].expectedReturn : 0;
+        const sExp = topSafeByReturn[0] ? topSafeByReturn[0].expectedReturn : 0;
+        return +(rExp * rWeight + sExp * sWeight).toFixed(2);
+      })();
+
+      const isImpossible = applyProfile && targetReturn > maxAchievableReturn + 0.05;
+
+      const refSafeRate = topSafeByReturn[0] ? topSafeByReturn[0].expectedReturn : 4.0;
+      const refRiskRate = topRiskByReturn[0] ? topRiskByReturn[0].expectedReturn : refSafeRate;
+
+      let desiredRiskWeight = 0;
+      if (maxRiskWeight > 0) {
+        if (targetReturn <= refSafeRate) {
+          desiredRiskWeight = 10;
+        } else if (refRiskRate > refSafeRate) {
+          const ratio = (targetReturn - refSafeRate) / (refRiskRate - refSafeRate);
+          desiredRiskWeight = Math.round(Math.min(maxRiskWeight, Math.max(15, ratio * maxRiskWeight)));
+        } else {
+          desiredRiskWeight = maxRiskWeight;
+        }
+      }
+      const safeWeightTotal = 100 - desiredRiskWeight;
+
+      const riskCandidates = (targetReturn >= 9.0 && topRiskByReturn.length >= 3)
+        ? [...new Map([...topRiskByReturn.slice(0, 4), ...riskAssets.slice(0, 4)].map(x => [x.id, x])).values()]
+        : riskAssets;
+
+      const bondCandidates = safeAssets.filter(i => i.category === "otc_bond");
+      const depCandidates = safeAssets.filter(i => i.category === "deposit");
+
+      const allocations = [];
+
+      if (desiredRiskWeight > 0 && riskCandidates.length > 0) {
+        if (desiredRiskWeight >= 50 && riskCandidates.length >= 3) {
+          const w1 = Math.round(desiredRiskWeight * 0.45);
+          const w2 = Math.round(desiredRiskWeight * 0.30);
+          const w3 = desiredRiskWeight - w1 - w2;
+          allocations.push({ item: riskCandidates[0], weight: w1 });
+          allocations.push({ item: riskCandidates[1], weight: w2 });
+          allocations.push({ item: riskCandidates[2], weight: w3 });
+        } else if (desiredRiskWeight >= 25 && riskCandidates.length >= 2) {
+          const w1 = Math.round(desiredRiskWeight * 0.60);
+          const w2 = desiredRiskWeight - w1;
+          allocations.push({ item: riskCandidates[0], weight: w1 });
+          allocations.push({ item: riskCandidates[1], weight: w2 });
+        } else {
+          allocations.push({ item: riskCandidates[0], weight: desiredRiskWeight });
+        }
+      }
+
+      if (safeWeightTotal > 0) {
+        const bestBond = bondCandidates[0] || safeAssets[0];
+        const bestDep = depCandidates[0] || safeAssets[1] || bestBond;
+
+        if (bestBond && bestDep && bestBond.id !== bestDep.id && safeWeightTotal >= 20) {
+          const bW = Math.round(safeWeightTotal * 0.55);
+          const dW = safeWeightTotal - bW;
+          allocations.push({ item: bestBond, weight: bW });
+          allocations.push({ item: bestDep, weight: dW });
+        } else if (bestBond) {
+          allocations.push({ item: bestBond, weight: safeWeightTotal });
+        }
+      }
+
+      const sumW = allocations.reduce((acc, r) => acc + r.weight, 0);
+      if (allocations.length > 0 && sumW !== 100) {
+        allocations[0].weight += (100 - sumW);
+      }
+
+      const weightedReturn = allocations.reduce(
+        (acc, r) => acc + (r.item.expectedReturn * r.weight) / 100,
+        0
+      );
+
+      return {
+        allocations,
+        weightedReturn,
+        maxAchievableReturn,
+        isImpossible
+      };
+    }
+
+    function renderProposal() {
+      const company = document.getElementById("companyName").value.trim() || "(미입력)";
+      const client = document.getElementById("clientName").value.trim() || "(미입력)";
+      const profile = document.getElementById("riskProfile").value;
+      const applyProfile = document.querySelector('input[name="applyProfile"]:checked').value === "true";
+      const years = Math.max(1, parseInt(document.getElementById("targetYears").value || "10", 10));
+      const targetReturn = parseFloat(document.getElementById("targetReturn").value || "0");
+      const initialTransfer = Math.max(0, parseFloat(document.getElementById("initialTransfer").value || "0"));
+      const salary = Math.max(0, parseFloat(document.getElementById("annualSalary").value || "0"));
+      const cycle = document.getElementById("payCycle").value;
+      const style = document.getElementById("portfolioStyle").value;
+
+      document.getElementById("topPoolCount").textContent = currentPool.items.length;
+      document.getElementById("poolDateLabel").textContent = currentPool.asOfDate;
+      document.getElementById("issueDate").textContent = new Date().toISOString().slice(0, 10);
+      document.getElementById("docTitle").textContent =
+        cycle === "none" ? "퇴직연금(IRP/DC) 맞춤형 포트폴리오 제안서" : "퇴직연금(DC) 맞춤형 포트폴리오 제안서";
+
+      const contrib = calcContributionPerPeriod(salary, cycle);
+      document.getElementById("contribSummaryBox").innerHTML = `
+        <strong>납입 산정 (${contrib.label}):</strong> 1회 추가납입 <strong>${formatKRW(contrib.perPayment)}</strong>
+        · 연간 추가납입 <strong>${formatKRW(contrib.annualTotal)}</strong><br/>
+        즉시전환금 <strong>${formatKRW(initialTransfer)}</strong> 거치 후 납입주기별 부담금이 누적 운용됩니다.
+      `;
+
+      const result = buildPortfolio(profile, applyProfile, targetReturn, style);
+
+      const alertArea = document.getElementById("statusAlertArea");
+      alertArea.innerHTML = "";
+      if (result.isImpossible) {
+        alertArea.innerHTML = `
+          <div class="alert-box alert-danger">
+            <strong>목표 연 수익률(${targetReturn.toFixed(1)}%) 달성 불가 안내:</strong>
+            선택하신 <strong>[${profile}]</strong> 투자자성향의 권유 가능 위험등급 범위 및 퇴직연금 위험자산 70% 한도 내에서 구성 가능한 최대 기대수익률은 <strong>연 ${result.maxAchievableReturn.toFixed(2)}%</strong> 수준입니다.
+            목표 연 수익률을 하향 조정하시거나, 고객 확인 하에 <strong>'성향 무시'</strong> 옵션을 선택해 주시기 바랍니다.
+          </div>
+        `;
+      } else if (!applyProfile) {
+        alertArea.innerHTML = `
+          <div class="alert-box alert-warn">
+            <strong>투자자성향 미반영 안내:</strong>
+            본 제안 포트폴리오는 고객님의 <strong>[${profile}]</strong> 투자자성향을 반영하지 않고 목표 연 수익률(${targetReturn.toFixed(1)}%) 달성을 우선하여 구성되었습니다.
+            본인의 투자자성향보다 높은 위험등급의 상품이 포함되어 가격 변동성 및 원금손실 위험이 확대될 수 있음을 반드시 확인하시기 바랍니다.
+          </div>
+        `;
+      }
+
+      document.getElementById("clientMetaArea").innerHTML = `
+        <div><strong>기업명:</strong> ${company}</div>
+        <div><strong>고객명:</strong> ${client}</div>
+        <div><strong>투자자성향:</strong> ${profile} (${applyProfile ? "성향 반영" : "성향 무시"})</div>
+        <div><strong>목표운용기간:</strong> ${years}년</div>
+        <div><strong>목표 연 수익률:</strong> 연 ${targetReturn.toFixed(1)}%</div>
+        <div><strong>납입주기:</strong> ${contrib.label} (${formatKRW(contrib.perPayment)})</div>
+      `;
+
+      const projectedTotal = projectFutureValue(
+        initialTransfer,
+        contrib.perPayment,
+        contrib.paymentsPerYear,
+        years,
+        result.weightedReturn
+      );
+      const totalPrincipal = initialTransfer + contrib.annualTotal * years;
+
+      document.getElementById("kpiStrip").innerHTML = `
+        <div class="kpi-card">
+          <div class="kpi-label">즉시전환금</div>
+          <div class="kpi-val">${formatKRW(initialTransfer)}</div>
+          <div class="kpi-sub">초기 일시 투입금</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">포트폴리오 기대수익률</div>
+          <div class="kpi-val">연 ${result.weightedReturn.toFixed(2)}%</div>
+          <div class="kpi-sub">목표 연 ${targetReturn.toFixed(1)}%</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">${years}년 누적 원금</div>
+          <div class="kpi-val">${formatKRW(totalPrincipal)}</div>
+          <div class="kpi-sub">전환금 + ${contrib.label} 누적</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">${years}년 후 예상 적립금</div>
+          <div class="kpi-val" style="color:var(--ma-orange-dark);">${formatKRW(projectedTotal)}</div>
+          <div class="kpi-sub">기대수익률 복리 시뮬레이션</div>
+        </div>
+      `;
+
+      const tbody = document.getElementById("portfolioTableBody");
+      tbody.innerHTML = result.allocations.map(row => {
+        const riskClass = row.item.riskGrade >= 5 ? "tag-risk tag-safe" : "tag-risk";
+        return `
+          <tr>
+            <td><strong>${row.item.name}</strong></td>
+            <td class="num"><strong>연 ${row.item.expectedReturn.toFixed(2)}%</strong></td>
+            <td class="num"><strong>${row.weight}%</strong></td>
+            <td>${row.item.desc}</td>
+            <td class="center"><span class="${riskClass}">${RISK_LABEL[row.item.riskGrade] || row.item.riskGrade + "등급"}</span></td>
+          </tr>
+        `;
+      }).join("");
+
+      const riskSum = result.allocations.filter(r => r.item.isRiskAsset).reduce((a, b) => a + b.weight, 0);
+      const safeSum = 100 - riskSum;
+
+      tbody.innerHTML += `
+        <tr class="total-row">
+          <td>합계 / 가중평균 기대수익률</td>
+          <td class="num">연 ${result.weightedReturn.toFixed(2)}%</td>
+          <td class="num">100%</td>
+          <td>위험자산 ${riskSum}% · 안전자산(장외채권·정기예금) ${safeSum}% 배분</td>
+          <td class="center">${applyProfile ? profile : "성향무시"}</td>
+        </tr>
+      `;
+    }
+
+    function openPoolBrowser() {
+      document.getElementById("modalPoolCount").textContent = currentPool.items.length;
+      renderPoolBrowserList();
+      document.getElementById("poolBrowserModal").classList.add("open");
+    }
+    function closePoolBrowser() {
+      document.getElementById("poolBrowserModal").classList.remove("open");
+    }
+    function renderPoolBrowserList() {
+      const q = (document.getElementById("poolSearchInput").value || "").trim().toLowerCase();
+      const cat = document.getElementById("poolCatFilter").value;
+      const filtered = currentPool.items.filter(item => {
+        if (cat === "equity_etf" && item.category !== "equity_etf") return false;
+        if (cat === "fund_tdf" && !["equity_fund", "hybrid_fund", "tdf_fund"].includes(item.category)) return false;
+        if (cat === "otc_bond" && item.category !== "otc_bond") return false;
+        if (cat === "deposit" && item.category !== "deposit") return false;
+        if (q && !(item.name.toLowerCase().includes(q) || (item.issuer || "").toLowerCase().includes(q))) return false;
+        return true;
+      });
+      document.getElementById("poolBrowserBody").innerHTML = filtered.map(item => `
+        <tr>
+          <td><strong>${item.name}</strong>${item.isNew ? ' <span style="color:#F37321;font-size:11px;">[NEW]</span>' : ''}</td>
+          <td>${CAT_LABEL[item.category] || item.category}</td>
+          <td class="num">연 ${item.expectedReturn.toFixed(2)}%</td>
+          <td class="center">${RISK_LABEL[item.riskGrade] || item.riskGrade + "등급"}</td>
+        </tr>
+      `).join("");
+    }
+
+    function sendByEmail() {
+      const company = document.getElementById("companyName").value.trim();
+      const client = document.getElementById("clientName").value.trim();
+      const subject = encodeURIComponent(`[미래에셋증권 일산WM] ${company} ${client} 퇴직연금 포트폴리오 제안서`);
+      const body = encodeURIComponent(
+        `안녕하세요. 미래에셋증권 일산WM입니다.
+
+` +
+        `${company} ${client} 고객님을 위한 맞춤형 퇴직연금 포트폴리오 제안서를 보내드립니다.
+` +
+        `(상단 'PDF 저장 / 인쇄' 버튼으로 저장하신 PDF 파일을 첨부하여 발송해 주세요.)`
+      );
+      window.location.href = `mailto:?subject=${subject}&body=${body}`;
+    }
+
+    renderProposal();
+    reloadExternalPool();
+  </script>
+</body>
+</html>
